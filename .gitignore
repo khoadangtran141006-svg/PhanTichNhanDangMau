@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+*.db
+*.db-journal
+backend/logs/
+backend/reports/*.csv
+backend/evaluation/feature_log.csv
+backend/evaluation/prediction.csv
+backend/data/phone_classifier/processed/
+.vscode/
