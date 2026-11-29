@@ -1,14 +1,27 @@
+# Python cache & virtual environments
 __pycache__/
 *.py[cod]
-.venv/
 venv/
+.venv/
+env/
 .env
-.pytest_cache/
-*.db
-*.db-journal
-backend/logs/
-backend/reports/*.csv
-backend/evaluation/feature_log.csv
-backend/evaluation/prediction.csv
-backend/data/phone_classifier/processed/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# .NET build artifacts
+Backend/**/bin/
+Backend/**/obj/
+Backend/.vs/
+
+# IDE & OS
 .vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Allow trained regression models & metrics to be versioned when user trains them
+models/regression/*.pkl
+!models/regression/price_models_bundle.pkl

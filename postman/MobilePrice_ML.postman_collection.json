@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "MobilePrice ML — API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Python AI — Health",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/health"
+      }
+    },
+    {
+      "name": "Python AI — Spec Options & Presets",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/options"
+      }
+    },
+    {
+      "name": "Python AI — Predict Price & Save",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Samsung\",\n  \"model_name\": \"Galaxy S24 Ultra 256GB\",\n  \"processor_brand\": \"Snapdragon\",\n  \"ram_gb\": 12,\n  \"storage_gb\": 256,\n  \"battery_mah\": 5000,\n  \"screen_inches\": 6.8,\n  \"back_cam_mp\": 200,\n  \"front_cam_mp\": 12,\n  \"weight_g\": 232,\n  \"launched_year\": 2024,\n  \"note\": \"Postman test\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/predict-price"
+      }
+    },
+    {
+      "name": ".NET Backend — List Predictions",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5049/api/PricePredictions"
+      }
+    },
+    {
+      "name": ".NET Backend — Stats",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5049/api/PricePredictions/stats"
+      }
+    }
+  ]
+}

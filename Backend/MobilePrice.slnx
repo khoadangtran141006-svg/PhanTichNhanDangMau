@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MobilePrice.Api/MobilePrice.Api.csproj" />
+    <Project Path="src/MobilePrice.Application/MobilePrice.Application.csproj" />
+    <Project Path="src/MobilePrice.Domain/MobilePrice.Domain.csproj" />
+    <Project Path="src/MobilePrice.Infrastructure/MobilePrice.Infrastructure.csproj" />
+  </Folder>
+</Solution>
