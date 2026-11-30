@@ -8,7 +8,13 @@ import pandas as pd
 
 from app.app import app
 from src.data.clean_data import load_and_clean_dataset
-from src.models.regression import COMPARISON_REPORT_PATH, MODEL_BUNDLE_PATH, MODEL_METADATA_PATH
+from src.models.regression import (
+    ALGORITHM_SLUGS,
+    COMPARISON_REPORT_PATH,
+    MODELS_DIR,
+    MODEL_BUNDLE_PATH,
+    MODEL_METADATA_PATH,
+)
 from train_price_model import train_and_evaluate
 
 
@@ -52,7 +58,7 @@ class MobilePriceAppTests(unittest.TestCase):
         pred = res_pred.get_json()
         self.assertEqual(pred["status"], "success")
         self.assertGreater(pred["predicted_price_usd"], 500)
-        self.assertEqual(len(pred["comparisons"]), 4)
+        self.assertEqual(len(pred["comparisons"]), 5)
 
     def test_batch_csv_kaggle_format(self):
         csv_text = (
@@ -128,11 +134,15 @@ class MobilePriceAppTests(unittest.TestCase):
                 pd.DataFrame(rows).to_csv(csv_file, index=False)
                 report = train_and_evaluate(csv_file)
                 self.assertIn("winner", report)
+                self.assertEqual(len(report["holdout_metrics"]), 5)
 
                 res_reload = self.client.post("/api/reload-model")
                 self.assertEqual(res_reload.status_code, 200)
                 self.assertTrue(res_reload.get_json()["model_ready"])
         finally:
+            for slug in ALGORITHM_SLUGS:
+                (MODELS_DIR / slug / f"{slug}_model.pkl").unlink(missing_ok=True)
+                (MODELS_DIR / slug / "metrics.json").unlink(missing_ok=True)
             for artifact in (MODEL_BUNDLE_PATH, MODEL_METADATA_PATH, COMPARISON_REPORT_PATH):
                 artifact.unlink(missing_ok=True)
             self.client.post("/api/reload-model")

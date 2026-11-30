@@ -64,12 +64,22 @@ Trình duyệt (React 19 + Vite — cổng 5173)
    ```
    Mở trình duyệt tại: `http://localhost:5173`
 
-## Quy trình nạp Dataset Kaggle & Huấn luyện sau
+## Quy trình nạp Dataset Kaggle & Huấn luyện sau (Mỗi thuật toán 1 thư mục, 1 file Notebook)
+
+Thư mục `notebooks/` được tổ chức tách biệt từng thuật toán thành từng thư mục và file `.ipynb` độc lập để từng thành viên trong nhóm phụ trách riêng mà không xung đột Git:
+
+```text
+notebooks/
+├── 00_eda_data_cleaning/eda_data_cleaning.ipynb      # Khám phá dữ liệu & làm sạch chuỗi
+├── 01_linear_regression/linear_regression.ipynb      # Thuật toán 1: Linear Regression (OLS)
+├── 02_ridge_regression/ridge_regression.ipynb        # Thuật toán 2: Ridge Regression (L2)
+├── 03_knn_regressor/knn_regressor.ipynb              # Thuật toán 3: KNN Regressor
+├── 04_random_forest/random_forest.ipynb              # Thuật toán 4: Random Forest Regressor
+├── 05_gradient_boosting/gradient_boosting.ipynb      # Thuật toán 5: Gradient Boosting Regressor
+└── 06_model_comparison/model_comparison.ipynb        # Tổng hợp đối sánh cả 5 thuật toán
+```
 
 1. Tải bộ dữ liệu **[Mobiles Dataset (2025)](https://www.kaggle.com/datasets/abdulmalik1518/mobiles-dataset-2025)** từ Kaggle và đặt file `.csv` vào thư mục `data/raw/`.
-2. Chạy lần lượt 2 Jupyter Notebook trong thư mục `notebooks/`:
-   - `notebooks/01_eda_and_cleaning.ipynb`
-   - `notebooks/02_train_and_model_comparison.ipynb`
-   *(Hoặc chạy nhanh bằng lệnh CLI: `python train_price_model.py`)*.
-3. Trọng số huấn luyện tốt nhất được xuất ra `models/regression/price_models_bundle.pkl` cùng báo cáo `outputs/results/algorithm_comparison.json`.
+2. Chạy `00_eda_data_cleaning/eda_data_cleaning.ipynb`, sau đó chạy từng file Notebook của từng thuật toán (`01` $\rightarrow$ `05`) và tổng hợp ở `06_model_comparison/model_comparison.ipynb` *(hoặc chạy nhanh cả 5 bằng lệnh CLI: `python train_price_model.py`)*.
+3. Mỗi thuật toán tự xuất file trọng số riêng tại `models/regression/<ten_thuat_toan>/<ten_thuat_toan>_model.pkl` kèm `metrics.json`, đồng thời tự động đồng bộ gói model phục vụ Web & API.
 4. Vào tab **Thống kê & Mô hình** trên giao diện Web, bấm **Nạp lại mô hình (.pkl)** để áp dụng ngay lập tức.

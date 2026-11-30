@@ -21,7 +21,10 @@ Backend/.vs/
 .idea/
 .DS_Store
 Thumbs.db
+.ipynb_checkpoints/
+**/checkpoints/
 
-# Allow trained regression models & metrics to be versioned when user trains them
-models/regression/*.pkl
+# Allow trained per-algorithm models & bundle to be versioned when trained
+models/regression/**/*.pkl
 !models/regression/price_models_bundle.pkl
+!models/regression/*/*_model.pkl

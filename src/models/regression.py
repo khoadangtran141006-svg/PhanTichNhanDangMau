@@ -1,6 +1,7 @@
-"""Model loading, training pipelines, and baseline fallback for MobilePrice ML."""
+"""Model loading, training pipelines, per-algorithm sync, and baseline fallback."""
 from __future__ import annotations
 
+from datetime import datetime
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -11,6 +12,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -30,9 +32,18 @@ from src.features.feature_engineering import (
 USD_TO_VND_RATE = 25500.0
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-MODEL_BUNDLE_PATH = ROOT_DIR / "models" / "regression" / "price_models_bundle.pkl"
-MODEL_METADATA_PATH = ROOT_DIR / "models" / "regression" / "model_metadata.json"
+MODELS_DIR = ROOT_DIR / "models" / "regression"
+MODEL_BUNDLE_PATH = MODELS_DIR / "price_models_bundle.pkl"
+MODEL_METADATA_PATH = MODELS_DIR / "model_metadata.json"
 COMPARISON_REPORT_PATH = ROOT_DIR / "outputs" / "results" / "algorithm_comparison.json"
+
+ALGORITHM_SLUGS = {
+    "linear_regression": ("LinearRegression", "Linear Regression"),
+    "ridge_regression": ("RidgeRegression", "Ridge Regression"),
+    "knn_regressor": ("KNNRegressor", "KNN Regressor"),
+    "random_forest": ("RandomForestRegressor", "Random Forest"),
+    "gradient_boosting": ("GradientBoostingRegressor", "Gradient Boosting"),
+}
 
 
 def resolve_segment(price_usd: float) -> Dict[str, str]:
@@ -60,6 +71,9 @@ def build_preprocessor() -> ColumnTransformer:
 
 def build_candidate_pipelines(random_state: int = 42) -> Dict[str, Any]:
     candidates = {
+        "LinearRegression": LinearRegression(),
+        "RidgeRegression": Ridge(alpha=5.0),
+        "KNNRegressor": KNeighborsRegressor(n_neighbors=7, weights="distance"),
         "RandomForestRegressor": RandomForestRegressor(
             n_estimators=250,
             max_depth=14,
@@ -73,8 +87,6 @@ def build_candidate_pipelines(random_state: int = 42) -> Dict[str, Any]:
             max_depth=4,
             random_state=random_state,
         ),
-        "RidgeRegression": Ridge(alpha=5.0),
-        "LinearRegression": LinearRegression(),
     }
 
     pipelines: Dict[str, Any] = {}
@@ -92,6 +104,89 @@ def build_candidate_pipelines(random_state: int = 42) -> Dict[str, Any]:
             inverse_func=np.expm1,
         )
     return pipelines
+
+
+def sync_bundle_from_individual_models() -> Dict[str, Any]:
+    """Read individual models/regression/<slug>/<slug>_model.pkl and sync bundle + JSON."""
+    trained_models: Dict[str, Any] = {}
+    holdout_metrics: Dict[str, Any] = {}
+    cv_summary: Dict[str, Any] = {}
+    sample_meta: Dict[str, Any] = {}
+
+    for slug, (algo_key, _) in ALGORITHM_SLUGS.items():
+        algo_dir = MODELS_DIR / slug
+        model_file = algo_dir / f"{slug}_model.pkl"
+        metrics_file = algo_dir / "metrics.json"
+        if not model_file.exists() or not metrics_file.exists():
+            continue
+        try:
+            loaded_model = joblib.load(model_file)
+            info = json.loads(metrics_file.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        # Support both raw pipeline and dict-wrapped pipeline
+        pipeline_obj = (
+            loaded_model["pipeline"]
+            if isinstance(loaded_model, dict) and "pipeline" in loaded_model
+            else loaded_model
+        )
+        trained_models[algo_key] = pipeline_obj
+        holdout_metrics[algo_key] = info["holdout_metrics"]
+        cv_summary[algo_key] = info["cv_metrics"]
+        sample_meta = info
+
+    if not trained_models:
+        return {"winner": None, "models": {}, "metrics": {}}
+
+    winner = max(holdout_metrics.keys(), key=lambda k: holdout_metrics[k]["r2"])
+    now_iso = datetime.now().isoformat(timespec="seconds")
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    COMPARISON_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    bundle = {
+        "winner": winner,
+        "models": trained_models,
+        "metrics": holdout_metrics,
+        "trained_at": now_iso,
+        "dataset_file": sample_meta.get("dataset_file", "cleaned_mobiles.csv"),
+        "total_samples": sample_meta.get("total_samples", 0),
+    }
+    joblib.dump(bundle, MODEL_BUNDLE_PATH)
+
+    metadata = {
+        "winner": winner,
+        "trained_at": now_iso,
+        "dataset_file": bundle["dataset_file"],
+        "total_samples": sample_meta.get("total_samples", 0),
+        "train_samples": sample_meta.get("train_samples", 0),
+        "test_samples": sample_meta.get("test_samples", 0),
+        "features": FEATURE_COLUMNS,
+        "target": "price_usd",
+        "best_metrics": holdout_metrics[winner],
+    }
+    MODEL_METADATA_PATH.write_text(
+        json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    report = {
+        "winner": winner,
+        "trained_at": now_iso,
+        "dataset_file": bundle["dataset_file"],
+        "total_samples": metadata["total_samples"],
+        "train_samples": metadata["train_samples"],
+        "test_samples": metadata["test_samples"],
+        "holdout_metrics": holdout_metrics,
+        "cross_validation": {
+            "folds": 5,
+            "summary": cv_summary,
+        },
+    }
+    COMPARISON_REPORT_PATH.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return bundle
 
 
 def sanitize_spec_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -134,8 +229,8 @@ def sanitize_spec_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _demo_baseline_estimate(spec: Dict[str, Any]) -> Dict[str, float]:
-    """Calibrated parametric baseline used before Kaggle dataset training is run."""
-    brand_Factor = {
+    """Calibrated parametric baseline for all 5 algorithms before training."""
+    brand_factor = {
         "Apple": 1.52,
         "Samsung": 1.22,
         "Sony": 1.28,
@@ -177,21 +272,23 @@ def _demo_baseline_estimate(spec: Dict[str, Any]) -> Dict[str, float]:
     )
     recency = max(0.72, 1.0 - max(0, 2025 - spec["launched_year"]) * 0.065)
 
-    rf_pred = max(79.0, hardware_base * brand_Factor * recency)
+    rf_pred = max(79.0, hardware_base * brand_factor * recency)
     gb_pred = max(79.0, rf_pred * 0.985 + 12.0)
-    ridge_pred = max(79.0, (hardware_base * 0.94 + (brand_Factor - 1.0) * 310.0) * recency)
-    lr_pred = max(79.0, (hardware_base * 0.96 + (brand_Factor - 1.0) * 295.0) * recency)
+    knn_pred = max(79.0, rf_pred * 0.965 + 8.0)
+    ridge_pred = max(79.0, (hardware_base * 0.94 + (brand_factor - 1.0) * 310.0) * recency)
+    lr_pred = max(79.0, (hardware_base * 0.96 + (brand_factor - 1.0) * 295.0) * recency)
 
     return {
         "RandomForestRegressor": round(rf_pred, 2),
         "GradientBoostingRegressor": round(gb_pred, 2),
+        "KNNRegressor": round(knn_pred, 2),
         "RidgeRegression": round(ridge_pred, 2),
         "LinearRegression": round(lr_pred, 2),
     }
 
 
 class PricePredictionEngine:
-    """Loads trained scikit-learn regression bundle or runs demo baseline."""
+    """Loads trained scikit-learn regression models or runs demo baseline."""
 
     def __init__(self) -> None:
         self.bundle: Optional[Dict[str, Any]] = None
@@ -203,6 +300,9 @@ class PricePredictionEngine:
         self.bundle = None
         self.metadata = None
         self.comparison_report = None
+
+        # Sync individual notebook outputs first if any exist
+        sync_bundle_from_individual_models()
 
         if MODEL_METADATA_PATH.exists():
             try:
@@ -221,14 +321,14 @@ class PricePredictionEngine:
         if MODEL_BUNDLE_PATH.exists():
             try:
                 self.bundle = joblib.load(MODEL_BUNDLE_PATH)
-                return True
+                return bool(self.bundle and self.bundle.get("models"))
             except Exception:
                 self.bundle = None
         return False
 
     @property
     def is_trained(self) -> bool:
-        return self.bundle is not None and "models" in self.bundle
+        return bool(self.bundle is not None and self.bundle.get("models"))
 
     def predict_one(self, raw_payload: Dict[str, Any]) -> Dict[str, Any]:
         spec = sanitize_spec_payload(raw_payload)
@@ -237,6 +337,7 @@ class PricePredictionEngine:
         model_labels = {
             "RandomForestRegressor": "Random Forest",
             "GradientBoostingRegressor": "Gradient Boosting",
+            "KNNRegressor": "KNN Regressor",
             "RidgeRegression": "Ridge Regression",
             "LinearRegression": "Linear Regression",
         }
