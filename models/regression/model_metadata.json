@@ -1,0 +1,29 @@
+{
+  "winner": "GradientBoostingRegressor",
+  "trained_at": "2026-11-30T14:45:51",
+  "dataset_file": "Mobiles Dataset (2025).csv",
+  "total_samples": 929,
+  "train_samples": 743,
+  "test_samples": 186,
+  "features": [
+    "brand",
+    "processor_brand",
+    "ram_gb",
+    "storage_gb",
+    "battery_mah",
+    "screen_inches",
+    "back_cam_mp",
+    "front_cam_mp",
+    "weight_g",
+    "launched_year"
+  ],
+  "target": "price_usd",
+  "best_metrics": {
+    "rmse": 146.97,
+    "mae": 92.17,
+    "mape_pct": 14.89,
+    "r2": 0.8827,
+    "train_seconds": 1.467,
+    "ms_per_sample": 0.1801
+  }
+}

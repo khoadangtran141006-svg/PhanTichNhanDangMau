@@ -1,0 +1,24 @@
+{
+  "slug": "knn_regressor",
+  "algorithm_key": "KNNRegressor",
+  "algorithm_label": "KNN Regressor",
+  "dataset_file": "Mobiles Dataset (2025).csv",
+  "total_samples": 929,
+  "train_samples": 743,
+  "test_samples": 186,
+  "holdout_metrics": {
+    "rmse": 169.95,
+    "mae": 101.93,
+    "mape_pct": 17.39,
+    "r2": 0.8432,
+    "train_seconds": 0.089,
+    "ms_per_sample": 0.3335
+  },
+  "cv_metrics": {
+    "r2_mean": 0.7866,
+    "r2_std": 0.0294,
+    "rmse_mean": 192.61,
+    "mae_mean": 112.05,
+    "ms_per_sample": 0.3335
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "random_forest",
+  "algorithm_key": "RandomForestRegressor",
+  "algorithm_label": "Random Forest",
+  "dataset_file": "Mobiles Dataset (2025).csv",
+  "total_samples": 929,
+  "train_samples": 743,
+  "test_samples": 186,
+  "holdout_metrics": {
+    "rmse": 152.86,
+    "mae": 93.01,
+    "mape_pct": 15.18,
+    "r2": 0.8731,
+    "train_seconds": 1.409,
+    "ms_per_sample": 1.1907
+  },
+  "cv_metrics": {
+    "r2_mean": 0.8296,
+    "r2_std": 0.0452,
+    "rmse_mean": 171.26,
+    "mae_mean": 97.31,
+    "ms_per_sample": 1.1907
+  }
+}

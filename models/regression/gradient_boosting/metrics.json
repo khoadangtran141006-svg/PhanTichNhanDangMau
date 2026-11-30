@@ -1,0 +1,24 @@
+{
+  "slug": "gradient_boosting",
+  "algorithm_key": "GradientBoostingRegressor",
+  "algorithm_label": "Gradient Boosting",
+  "dataset_file": "Mobiles Dataset (2025).csv",
+  "total_samples": 929,
+  "train_samples": 743,
+  "test_samples": 186,
+  "holdout_metrics": {
+    "rmse": 146.97,
+    "mae": 92.17,
+    "mape_pct": 14.89,
+    "r2": 0.8827,
+    "train_seconds": 1.467,
+    "ms_per_sample": 0.1801
+  },
+  "cv_metrics": {
+    "r2_mean": 0.8792,
+    "r2_std": 0.0311,
+    "rmse_mean": 144.23,
+    "mae_mean": 86.32,
+    "ms_per_sample": 0.1801
+  }
+}

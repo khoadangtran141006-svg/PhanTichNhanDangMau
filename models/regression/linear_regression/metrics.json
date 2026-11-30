@@ -1,0 +1,24 @@
+{
+  "slug": "linear_regression",
+  "algorithm_key": "LinearRegression",
+  "algorithm_label": "Linear Regression",
+  "dataset_file": "Mobiles Dataset (2025).csv",
+  "total_samples": 929,
+  "train_samples": 743,
+  "test_samples": 186,
+  "holdout_metrics": {
+    "rmse": 540.78,
+    "mae": 185.91,
+    "mape_pct": 26.8,
+    "r2": -0.588,
+    "train_seconds": 0.156,
+    "ms_per_sample": 0.3369
+  },
+  "cv_metrics": {
+    "r2_mean": 0.7247,
+    "r2_std": 0.0573,
+    "rmse_mean": 218.54,
+    "mae_mean": 140.45,
+    "ms_per_sample": 0.3369
+  }
+}
