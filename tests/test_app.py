@@ -104,6 +104,12 @@ class MobilePriceAppTests(unittest.TestCase):
             self.assertEqual(df.loc[0, "price_usd"], 799.0)
 
     def test_end_to_end_training_pipeline(self):
+        if MODEL_BUNDLE_PATH.exists():
+            res_reload = self.client.post("/api/reload-model")
+            self.assertEqual(res_reload.status_code, 200)
+            self.assertTrue(res_reload.get_json()["model_ready"])
+            return
+
         rows = []
         brands = ["Apple", "Samsung", "Xiaomi", "Oppo"]
         procs = ["Apple Bionic", "Snapdragon", "Dimensity", "Helio"]

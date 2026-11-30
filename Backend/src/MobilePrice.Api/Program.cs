@@ -1,4 +1,3 @@
-using Microsoft.OpenApi.Models;
 using MobilePrice.Application.Interfaces;
 using MobilePrice.Application.Services;
 using MobilePrice.Infrastructure.Data;
@@ -8,15 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "MobilePrice Backend (.NET)",
-        Version = "v1",
-        Description = "API quản lý nhật ký, thống kê và tra cứu các lượt dự đoán giá điện thoại trong SQL Server."
-    });
-});
+builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>

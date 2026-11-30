@@ -15,6 +15,7 @@ frontend/*.tsbuildinfo
 Backend/**/bin/
 Backend/**/obj/
 Backend/.vs/
+**/predictions_local.json
 
 # IDE & OS
 .vscode/

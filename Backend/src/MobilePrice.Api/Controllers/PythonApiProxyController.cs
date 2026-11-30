@@ -65,6 +65,10 @@ public sealed class PythonApiProxyController : ControllerBase
     public Task<IActionResult> GetPredictions(CancellationToken cancellationToken) =>
         ForwardAsync(HttpMethod.Get, "api/predictions", cancellationToken);
 
+    [HttpPost("api/reload-model")]
+    public Task<IActionResult> ReloadModel(CancellationToken cancellationToken) =>
+        ForwardAsync(HttpMethod.Post, "api/reload-model", cancellationToken);
+
     [HttpPost("api/predict-preview")]
     public Task<IActionResult> PredictPreview(CancellationToken cancellationToken) =>
         ForwardBodyAsync("api/predict-preview", cancellationToken);

@@ -1,6 +1,6 @@
 {
   "winner": "GradientBoostingRegressor",
-  "trained_at": "2026-11-30T14:45:51",
+  "trained_at": "2026-11-30T16:14:10",
   "dataset_file": "Mobiles Dataset (2025).csv",
   "total_samples": 929,
   "train_samples": 743,
