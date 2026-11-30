@@ -29,7 +29,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .app-shell { min-height: 100vh; }
 
-/* Sidebar giống hệt phong cách SmartParking ML */
+/* Sidebar điều hướng chính */
 .sidebar {
   width: 248px;
   min-height: 100vh;

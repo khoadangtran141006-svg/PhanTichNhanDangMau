@@ -1,6 +1,6 @@
 # MobilePrice ML — Hệ thống Dự đoán Giá Điện thoại Thông minh
 
-Ứng dụng dự đoán giá khởi điểm điện thoại thông minh (USD & VNĐ) dựa trên thông số kỹ thuật phần cứng, được xây dựng đồng bộ kiến trúc 3 tầng dịch vụ với dự án **SmartParking ALPR**: **React 19 + TypeScript + Vite**, **ASP.NET Core 10 Clean Architecture (Swagger Gateway + Dapper + SQL Server)** và **Python Flask AI Service + Jupyter Notebook**.
+Ứng dụng dự đoán giá khởi điểm điện thoại thông minh (USD & VNĐ) dựa trên thông số kỹ thuật phần cứng, được xây dựng theo kiến trúc 3 tầng dịch vụ: **React 19 + TypeScript + Vite**, **ASP.NET Core 10 Clean Architecture (Swagger Gateway + Dapper + SQL Server)** và **Python Flask AI Service + Jupyter Notebook**.
 
 ## Chức năng chính
 
