@@ -59,7 +59,16 @@ Hệ thống nhận dạng mẫu tự động phát hiện hành vi sử dụng 
 
 - **[docs/KICH_BAN_THUYET_TRINH_VA_LUONG_API.md](docs/KICH_BAN_THUYET_TRINH_VA_LUONG_API.md):** Trả lời chi tiết toàn bộ **10 mục kịch bản bảo vệ**, nguồn gốc dataset, mô tả toán học từng mô hình, đánh giá theo 2 tiêu chí, **sơ đồ luồng cho từng Endpoint API** và tổng kết khó khăn/trải nghiệm.
 - **[docs/DAN_Y_SLIDE_PPT.md](docs/DAN_Y_SLIDE_PPT.md):** Bố cục 14 Slide PowerPoint kèm gợi ý hình ảnh minh họa trực quan cho buổi báo cáo.
-- **[postman/OnlineProctor_PhoneDetection.postman_collection.json](postman/OnlineProctor_PhoneDetection.postman_collection.json):** Bộ Postman Collection kiểm thử toàn bộ API.
+- **[docs/ML_LIFECYCLE.md](docs/ML_LIFECYCLE.md):** Tài liệu vòng đời học máy và sơ đồ kiến trúc trong `docs/diagrams/`.
+- **[postman/OnlineProctor_ML.postman_collection.json](postman/OnlineProctor_ML.postman_collection.json):** Bộ Postman Collection + Environment (`OnlineProctor_Local.postman_environment.json`) kiểm thử toàn bộ API.
+
+## Dọn sạch thư mục cũ nếu chuyển nhánh từ `main` / `Khoi` trên Windows
+
+Khi chuyển nhánh (`git checkout NDDT`) từ `main` hoặc `Khoi` trên cùng một thư mục Windows, Git không tự xóa các thư mục untracked/gitignored cũ (`backend/.venv`, `backend/app`, `MobilePrice.*`...). Chỉ cần chạy 1 lệnh sau tại thư mục gốc để dọn sạch hoàn toàn và chuẩn hóa tên thư mục hoa `Backend` giống hệt cấu trúc chuẩn:
+
+```powershell
+.\clean_backend.ps1
+```
 
 ## Cấu trúc Thư mục Dự án
 

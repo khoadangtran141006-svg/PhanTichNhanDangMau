@@ -62,7 +62,7 @@ Thay vì phụ thuộc vào các mạng học sâu nặng nề đòi hỏi GPU c
 
 Khi bảo vệ mục 6, mở trực tiếp 1 trong 2 công cụ:
 - **Swagger UI tích hợp kép (.NET 10 + Python AI):** `http://127.0.0.1:5049/swagger` (chọn dropdown góc trên phải để chuyển đổi giữa nhóm API nghiệp vụ `.NET 10` và nhóm API học máy `Python AI Service`), hoặc mở trực tiếp `http://127.0.0.1:5000/swagger`.
-- **Postman:** Import file `postman/OnlineProctor_PhoneDetection.postman_collection.json` đã cấu hình sẵn toàn bộ biến môi trường và body mẫu:
+- **Postman:** Import file `postman/OnlineProctor_ML.postman_collection.json` kèm môi trường `postman/OnlineProctor_Local.postman_environment.json` đã cấu hình sẵn toàn bộ biến và body mẫu:
   1. Gọi `GET /api/health` & `GET /api/dataset-status`.
   2. Gọi `POST /api/predict-sample/sample_using_phone?save_db=true` hoặc `POST /api/predict-image` (đính kèm ảnh thực tế) để xem JSON trả về gồm nhãn dự đoán, xác suất 4 mô hình và xác nhận lưu DB.
   3. Gọi `GET /api/PhoneDetections` và `GET /api/PhoneDetections/stats` bên `.NET 10` để kiểm chứng bản ghi vừa lưu.

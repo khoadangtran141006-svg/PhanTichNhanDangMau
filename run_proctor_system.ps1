@@ -1,5 +1,9 @@
 Set-Location -Path $PSScriptRoot
 
+if (Test-Path (Join-Path $PSScriptRoot "clean_backend.ps1")) {
+    & (Join-Path $PSScriptRoot "clean_backend.ps1")
+}
+
 Write-Host "======================================================================" -ForegroundColor Cyan
 Write-Host "   HE THONG PHAT HIEN SU DUNG DIEN THOAI KHI HOC ONLINE (NDDT ML)      " -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan

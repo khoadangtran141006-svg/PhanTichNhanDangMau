@@ -221,8 +221,103 @@ def _scan_roboflow_csv_folder(csv_path: Path) -> List[Dict[str, Any]]:
     return records
 
 
+def _parse_simple_yaml_names(yaml_path: Path) -> Dict[int, str]:
+    """Lightweight parser for Roboflow/Ultralytics data.yaml class names (no PyYAML required)."""
+    text = yaml_path.read_text(encoding="utf-8", errors="ignore")
+    names_map: Dict[int, str] = {}
+
+    # Format 1: names: ['cls0', 'cls1', ...]
+    inline_match = re.search(r"names\s*:\s*\[([^\]]+)\]", text)
+    if inline_match:
+        raw_items = inline_match.group(1).split(",")
+        for idx, item in enumerate(raw_items):
+            cleaned = item.strip().strip("'\"")
+            if cleaned:
+                names_map[idx] = cleaned
+        return names_map
+
+    # Format 2: block list or indexed dict under names:
+    in_names = False
+    list_idx = 0
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if re.match(r"^names\s*:\s*$", stripped):
+            in_names = True
+            continue
+        if in_names:
+            kv = re.match(r"^(\d+)\s*:\s*(.+)$", stripped)
+            if kv:
+                names_map[int(kv.group(1))] = kv.group(2).strip().strip("'\"")
+                continue
+            bullet = re.match(r"^-\s*(.+)$", stripped)
+            if bullet:
+                names_map[list_idx] = bullet.group(1).strip().strip("'\"")
+                list_idx += 1
+                continue
+            if ":" in stripped and not line.startswith((" ", "\t")):
+                break
+    return names_map
+
+
+def _scan_yolo_dataset_folder(yaml_path: Path) -> List[Dict[str, Any]]:
+    """Support Roboflow YOLOv8 / YOLOv8-OBB dataset layout (data.yaml + train/valid/test/images & labels)."""
+    names_map = _parse_simple_yaml_names(yaml_path)
+    if not names_map:
+        return []
+
+    dataset_root = yaml_path.parent
+    records: List[Dict[str, Any]] = []
+
+    for img_path in sorted(dataset_root.rglob("*")):
+        if not img_path.is_file() or img_path.suffix.lower() not in IMAGE_EXTENSIONS:
+            continue
+        parts_lower = [p.lower() for p in img_path.relative_to(dataset_root).parts]
+        if "images" not in parts_lower:
+            continue
+
+        # Locate matching label .txt inside sibling 'labels' directory
+        rel_parts = list(img_path.relative_to(dataset_root).parts)
+        img_idx = [i for i, p in enumerate(rel_parts) if p.lower() == "images"][-1]
+        lbl_parts = rel_parts[:img_idx] + ["labels"] + rel_parts[img_idx + 1 :]
+        lbl_path = dataset_root.joinpath(*lbl_parts).with_suffix(".txt")
+
+        class_ids: List[int] = []
+        if lbl_path.is_file():
+            for line in lbl_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                tokens = line.strip().split()
+                if tokens:
+                    try:
+                        class_ids.append(int(float(tokens[0])))
+                    except ValueError:
+                        pass
+
+        if not class_ids:
+            raw_cls = "no_object"
+        else:
+            mapped_names = [names_map.get(cid, f"class_{cid}") for cid in class_ids]
+            raw_cls = mapped_names[0]
+            for cand in mapped_names:
+                if map_raw_class_to_binary(cand)[0] == 1:
+                    raw_cls = cand
+                    break
+
+        bin_cls, bin_lbl = map_raw_class_to_binary(raw_cls)
+        records.append(
+            {
+                "filepath": str(img_path.resolve()),
+                "filename": img_path.name,
+                "original_class": raw_cls,
+                "binary_class": bin_cls,
+                "binary_label": bin_lbl,
+            }
+        )
+    return records
+
+
 def discover_dataset(raw_dir: str | Path) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-    """Scan data/raw/ for Online Proctoring System (6-class or 2-class) images and relabel."""
+    """Scan data/raw/ for Online Proctoring System (6-class folders, _classes.csv, or YOLOv8/OBB) and relabel."""
     root = Path(raw_dir)
     columns = ["filepath", "filename", "original_class", "binary_class", "binary_label"]
     if not root.exists():
@@ -239,7 +334,14 @@ def discover_dataset(raw_dir: str | Path) -> Tuple[pd.DataFrame, Dict[str, Any]]
     records: List[Dict[str, Any]] = []
     seen_paths = set()
 
-    # 1. Check Roboflow/Kaggle _classes.csv files first
+    # 1. Check Roboflow/Ultralytics YOLOv8 / YOLOv8-OBB data.yaml first
+    for yaml_file in sorted(root.rglob("data.yaml")):
+        for rec in _scan_yolo_dataset_folder(yaml_file):
+            if rec["filepath"] not in seen_paths:
+                seen_paths.add(rec["filepath"])
+                records.append(rec)
+
+    # 2. Check Roboflow/Kaggle _classes.csv files
     for csv_file in sorted(root.rglob("*.csv")):
         if csv_file.name.lower() in {"_classes.csv", "labels.csv", "annotations.csv"}:
             for rec in _scan_roboflow_csv_folder(csv_file):

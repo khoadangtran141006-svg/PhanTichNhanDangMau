@@ -1239,7 +1239,7 @@ export default function App() {
                 <h3 style={{ margin: 0, fontSize: 15 }}>Tài liệu API Tương tác (Swagger UI & Postman)</h3>
                 <div style={{ fontSize: 12.5, color: '#6b657b', marginTop: 4 }}>
                   Dùng trực tiếp cho <b>Mục 6 (Review Endpoint API)</b> khi thuyết trình trước giảng viên. File Postman:{' '}
-                  <code>postman/OnlineProctor_PhoneDetection.postman_collection.json</code>
+                  <code>postman/OnlineProctor_ML.postman_collection.json</code>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>

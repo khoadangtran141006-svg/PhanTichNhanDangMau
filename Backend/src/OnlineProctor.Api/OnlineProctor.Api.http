@@ -1,0 +1,22 @@
+@OnlineProctor.Api_HostAddress = http://localhost:5049
+@PythonAi_HostAddress = http://localhost:5000
+
+### Kiểm tra sức khỏe .NET 10 Backend API
+GET {{OnlineProctor.Api_HostAddress}}/api/health
+Accept: application/json
+
+### Liệt kê lịch sử phát hiện sử dụng điện thoại
+GET {{OnlineProctor.Api_HostAddress}}/api/PhoneDetections
+Accept: application/json
+
+### Thống kê tổng hợp tỷ lệ vi phạm
+GET {{OnlineProctor.Api_HostAddress}}/api/PhoneDetections/stats
+Accept: application/json
+
+### Kiểm tra sức khỏe Python AI Service
+GET {{PythonAi_HostAddress}}/api/health
+Accept: application/json
+
+### Kiểm tra trạng thái Dataset Online Proctoring System
+GET {{PythonAi_HostAddress}}/api/dataset-status
+Accept: application/json
