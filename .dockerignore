@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+frontend/node_modules
+frontend/dist
+Backend/**/bin
+Backend/**/obj
+data/raw/*
+!data/raw/README.md
+data/processed/*.npz

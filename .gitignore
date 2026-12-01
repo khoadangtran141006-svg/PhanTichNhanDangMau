@@ -1,14 +1,33 @@
+# Python
 __pycache__/
 *.py[cod]
-.venv/
+*$py.class
 venv/
-.env
+.venv/
 .pytest_cache/
-*.db
-*.db-journal
-backend/logs/
-backend/reports/*.csv
-backend/evaluation/feature_log.csv
-backend/evaluation/prediction.csv
-backend/data/phone_classifier/processed/
+*.egg-info/
+
+# Dataset thô (9,865 ảnh Online Proctoring System nạp sau vào data/raw/)
+data/raw/*
+!data/raw/README.md
+data/processed/*.npz
+data/processed/*.csv
+!data/processed/.gitkeep
+
+# Frontend Node / Vite
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+
+# .NET 10 Build Artifacts & Local Fallback DB
+Backend/**/bin/
+Backend/**/obj/
+Backend/**/detections_local.json
+detections_local.json
+*.user
+*.suo
+
+# Environment & IDE
+.env
 .vscode/
+.idea/

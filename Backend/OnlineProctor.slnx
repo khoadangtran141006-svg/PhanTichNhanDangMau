@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OnlineProctor.Api/OnlineProctor.Api.csproj" />
+    <Project Path="src/OnlineProctor.Application/OnlineProctor.Application.csproj" />
+    <Project Path="src/OnlineProctor.Domain/OnlineProctor.Domain.csproj" />
+    <Project Path="src/OnlineProctor.Infrastructure/OnlineProctor.Infrastructure.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,104 @@
+{
+  "info": {
+    "_postman_id": "9f6415c2-43b8-4c11-9482-nddt2026phone",
+    "name": "OnlineProctor ML — Phát hiện Sử dụng Điện thoại khi Học Online",
+    "description": "Bộ sưu tập kiểm thử toàn bộ API Python Flask AI (cổng 5000) và .NET 10 Clean Architecture Backend (cổng 5049) cho đồ án Nhận dạng mẫu (nhánh NDDT).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "python_url", "value": "http://127.0.0.1:5000" },
+    { "key": "backend_url", "value": "http://127.0.0.1:5049" }
+  ],
+  "item": [
+    {
+      "name": "1. Python AI Service (Port 5000)",
+      "item": [
+        {
+          "name": "GET /api/health — Kiểm tra trạng thái dịch vụ AI",
+          "request": {
+            "method": "GET",
+            "url": "{{python_url}}/api/health"
+          }
+        },
+        {
+          "name": "GET /api/dataset-status — Kiểm tra Dataset Online Proctoring System",
+          "request": {
+            "method": "GET",
+            "url": "{{python_url}}/api/dataset-status"
+          }
+        },
+        {
+          "name": "GET /api/model-info — Xem bảng so sánh 4 thuật toán & Confusion Matrix",
+          "request": {
+            "method": "GET",
+            "url": "{{python_url}}/api/model-info"
+          }
+        },
+        {
+          "name": "POST /api/predict-sample/sample_using_phone — Phân loại thử mẫu CÓ điện thoại",
+          "request": {
+            "method": "POST",
+            "url": "{{python_url}}/api/predict-sample/sample_using_phone?save_db=true"
+          }
+        },
+        {
+          "name": "POST /api/predict-sample/sample_focused_study — Phân loại thử mẫu KHÔNG điện thoại",
+          "request": {
+            "method": "POST",
+            "url": "{{python_url}}/api/predict-sample/sample_focused_study?save_db=true"
+          }
+        },
+        {
+          "name": "POST /api/predict-image — Upload ảnh thực tế & Lưu lịch sử",
+          "request": {
+            "method": "POST",
+            "url": "{{python_url}}/api/predict-image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "student_code", "value": "SV_3122410001", "type": "text" },
+                { "key": "session_name", "value": "Thi cuối kỳ Nhận dạng mẫu", "type": "text" },
+                { "key": "source_type", "value": "upload", "type": "text" },
+                { "key": "note", "value": "Kiểm thử từ Postman", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/reload-model — Nạp nóng lại trọng số .pkl sau khi train",
+          "request": {
+            "method": "POST",
+            "url": "{{python_url}}/api/reload-model"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. .NET 10 Backend API & SQL Server (Port 5049)",
+      "item": [
+        {
+          "name": "GET /api/health — Kiểm tra trạng thái .NET 10 API",
+          "request": {
+            "method": "GET",
+            "url": "{{backend_url}}/api/health"
+          }
+        },
+        {
+          "name": "GET /api/PhoneDetections — Liệt kê nhật ký phát hiện điện thoại",
+          "request": {
+            "method": "GET",
+            "url": "{{backend_url}}/api/PhoneDetections"
+          }
+        },
+        {
+          "name": "GET /api/PhoneDetections/stats — Thống kê tỷ lệ vi phạm điện thoại",
+          "request": {
+            "method": "GET",
+            "url": "{{backend_url}}/api/PhoneDetections/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

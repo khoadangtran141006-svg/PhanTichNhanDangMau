@@ -1,84 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hệ thống nhận diện điện thoại trong tiết học</title>
-  <link rel="stylesheet" href="css/styles.css" />
-</head>
-<body>
-  <header class="topbar">
-    <div>
-      <h1>Hệ thống nhận diện điện thoại trong tiết học</h1>
-      <div class="sub">Current Time: <span id="clock">--</span></div>
-    </div>
-    <div class="topbar-right">
-      <span id="apiStatus" class="pill pill-off">API: đang kiểm tra...</span>
-      <span id="fpsBadge" class="pill pill-blue">FPS: --</span>
-    </div>
-  </header>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="monitor">Giám sát</button>
-    <button class="tab" data-tab="history">Lịch sử phiên</button>
-  </nav>
-
-  <main id="tab-monitor" class="tabpane active">
-    <section class="setup card" id="setupBox">
-      <h2>Nhận diện điện thoại trong lớp học</h2>
-      <div class="form-row">
-        <button id="btnStart" class="btn btn-primary">Bắt đầu</button>
-        <button id="btnStop" class="btn btn-danger" disabled>Kết thúc</button>
-      </div>
-      <div id="setupMsg" class="msg" aria-live="polite"></div>
-    </section>
-
-    <div class="layout">
-      <section class="video-wrap">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="overlay"></canvas>
-        <div id="warningBanner" class="warning-banner hidden">PHÁT HIỆN ĐIỆN THOẠI</div>
-        <div id="videoPlaceholder" class="video-placeholder">Camera chưa bật</div>
-      </section>
-
-      <section class="cards">
-        <div class="stat green" id="cardPhone"><div class="label">PHONE</div><div class="value" id="vPhone">None (0)</div></div>
-        <div class="stat blue"><div class="label">PHONES IN FRAME</div><div class="value" id="vPhoneCount">0</div></div>
-        <div class="stat orange"><div class="label">PHONE EVENTS</div><div class="value" id="vPhoneEvents">0</div></div>
-        <div class="stat blue"><div class="label">FPS</div><div class="value" id="vFps">--</div></div>
-        <div class="stat blue"><div class="label">CURRENT TIME</div><div class="value" id="vCurrentTime">--</div></div>
-        <div class="stat green" id="cardStatus"><div class="label">SYSTEM STATUS</div><div class="value" id="vStatus">Idle</div></div>
-        <div class="stat blue wide"><div class="label">RUNTIME</div><div class="value" id="vRuntime">0 sec</div></div>
-
-        <div class="card session-stats wide">
-          <h3>SESSION STATISTICS</h3>
-          <div class="grid2">
-            <span>Total Frames: <b id="sFrames">0</b></span>
-            <span>Average FPS: <b id="sAverageFps">0</b></span>
-            <span>Phone Events: <b id="sPhoneEvents">0</b></span>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <main id="tab-history" class="tabpane">
-    <section class="card">
-      <div class="row-between">
-        <h2>Lịch sử phiên</h2>
-        <button id="btnRefresh" class="btn">Làm mới</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Bắt đầu (UTC)</th><th>Kết thúc (UTC)</th></tr></thead>
-          <tbody id="historyBody"><tr><td colspan="2" class="muted">Chưa có phiên nào.</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlineProctor ML — Phát hiện Sử dụng Điện thoại khi Học Online</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
