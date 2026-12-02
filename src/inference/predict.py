@@ -34,6 +34,8 @@ VALID_MODEL_SLUGS = tuple(ALGORITHM_SLUGS.keys())  # ("naive_bayes", "svm", "log
 ALGO_KEY_TO_SLUG = {algo_key: slug for slug, (algo_key, _) in ALGORITHM_SLUGS.items()}
 
 # Bộ nhớ đệm (cache) trong RAM để không phải đọc lại file .pkl trên ổ cứng ở mỗi request API
+_PLACEHOLDER_TOKENS = {"numtoken", "urltoken", "emailtoken", "moneytoken"}
+
 _CACHE: Dict[str, Any] = {
     "loaded": False,
     "vectorizer": None,
@@ -210,21 +212,46 @@ def predict_email(
 
     probs_by_slug: Dict[str, float] = {}
     top_terms: List[Dict[str, Any]] = []
+    oov_warning: Optional[str] = None
 
     if is_trained:
         # Bước d: Biến đổi văn bản đã tiền xử lý sang vector TF-IDF
         X_tfidf = vectorizer.transform([cleaned_text])
         top_terms = extract_top_tfidf_terms(vectorizer, cleaned_text, top_k=8)
 
-        # Chạy dự đoán trên model được yêu cầu và các model còn lại để đối chiếu song song
-        for slug, clf in trained_models.items():
-            proba = clf.predict_proba(X_tfidf)[0]
-            p_spam = float(proba[1]) if len(proba) > 1 else float(proba[0])
-            probs_by_slug[slug] = round(float(np.clip(p_spam, 0.0, 1.0)), 4)
+        # Kiểm tra độ phủ từ vựng thực nghĩa (không tính các placeholder như numtoken/urltoken...)
+        lexical_matched_terms = [
+            item["term"]
+            for item in top_terms
+            if not all(part in _PLACEHOLDER_TOKENS for part in str(item["term"]).split())
+        ]
 
-        if selected_slug not in probs_by_slug:
-            selected_slug = next(iter(probs_by_slug.keys()))
-        mode = "trained_ml"
+        if lexical_matched_terms:
+            # Chạy dự đoán trực tiếp trên 3 mô hình ML đã huấn luyện
+            for slug, clf in trained_models.items():
+                proba = clf.predict_proba(X_tfidf)[0]
+                p_spam = float(proba[1]) if len(proba) > 1 else float(proba[0])
+                probs_by_slug[slug] = round(float(np.clip(p_spam, 0.0, 1.0)), 4)
+
+            if selected_slug not in probs_by_slug:
+                selected_slug = next(iter(probs_by_slug.keys()))
+            mode = "trained_ml"
+        else:
+            # Email không có từ vựng thực nghĩa nào khớp từ điển TF-IDF (ví dụ: email tiếng Việt
+            # đưa vào mô hình train trên tập tiếng Anh spam_email.csv). Tránh để riêng token 'numtoken'
+            # (giờ giấc, số phòng...) kéo lệch dự đoán thành Spam bằng cách dùng bộ dự phòng song ngữ.
+            probs_by_slug = _demo_baseline_probabilities(signals, cleaned_text)
+            if not top_terms:
+                top_terms = [
+                    {"term": kw, "tfidf_weight": 0.45}
+                    for kw in signals["matched_spam_keywords"][:6]
+                ]
+            mode = "trained_ml_oov_fallback"
+            oov_warning = (
+                "Email đầu vào không khớp từ vựng thực nghĩa trong từ điển TF-IDF tiếng Anh đã huấn luyện "
+                "(Out-Of-Vocabulary). Hệ thống đã tự động chuyển sang bộ đánh giá dự phòng song ngữ để tránh "
+                "nhận nhầm các con số (giờ giấc, mã phòng...) thành Spam."
+            )
     else:
         # Chế độ Demo Baseline trước khi người dùng nạp spam_email.csv và train
         probs_by_slug = _demo_baseline_probabilities(signals, cleaned_text)
@@ -293,6 +320,7 @@ def predict_email(
         "algorithm_label": primary_label,
         "model_mode": mode,
         "model_ready": is_trained,
+        "oov_warning": oov_warning,
         "processing_ms": elapsed_ms,
         "signals": signals,
         "top_tfidf_terms": top_terms,

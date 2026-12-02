@@ -11,7 +11,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from app.app import app
+from app.app import PRESET_EMAILS, app
 from src.data.clean_data import (
     clean_email_text,
     load_processed_splits,
@@ -19,6 +19,7 @@ from src.data.clean_data import (
     prepare_and_split_dataset,
 )
 from src.features.feature_extraction import build_tfidf_vectorizer
+from src.inference import predict as predict_module
 from src.inference.predict import predict_email
 from src.models.classification import build_classifiers
 
@@ -118,6 +119,79 @@ class TestSpamGuardML(unittest.TestCase):
         )
         self.assertEqual(r_batch.status_code, 200)
         self.assertEqual(r_batch.get_json()["total_rows"], 2)
+
+    def test_oov_vietnamese_ham_and_english_presets_with_trained_models(self) -> None:
+        # Giả lập bộ TF-IDF + 3 mô hình train trên tập tiếng Anh nơi numtoken xuất hiện dày đặc ở Spam
+        train_texts = [
+            "Win $5000 free cash prize call 0900 123456 now click http://spam.biz",
+            "Urgent lottery winner claim 1000 bonus reward call 888 999 today",
+            "Free voucher offer $200 cash prize code 4567 verify bank password",
+            "Congratulations you won 5000 cash click http://win.biz code 302",
+            "Claim your $300 free credit loan now call 0800 555 247 urgent",
+            "Hi team please review the final project presentation schedule tomorrow",
+            "Dear student teams submit your final report before Friday class",
+            "Weekly sync notes attached please review pull request and unit tests",
+            "Hello everyone our lecture meeting is moved to Friday morning",
+            "Thanks for sending the project slides and demo checklist",
+        ]
+        train_labels = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+        cleaned_train = [clean_email_text(t) for t in train_texts]
+
+        vec = build_tfidf_vectorizer(min_df=1)
+        X_train = vec.fit_transform(cleaned_train)
+        clfs = build_classifiers()
+        fitted = {
+            "naive_bayes": clfs["NaiveBayes"].fit(X_train, train_labels),
+            "svm": clfs["SVM"].fit(X_train, train_labels),
+            "logistic_regression": clfs["LogisticRegression"].fit(X_train, train_labels),
+        }
+
+        prev_cache = dict(predict_module._CACHE)
+        try:
+            predict_module._CACHE.update(
+                {
+                    "loaded": True,
+                    "vectorizer": vec,
+                    "models": fitted,
+                    "metrics": {},
+                    "winner_slug": "svm",
+                }
+            )
+
+            # 1. Kiểm tra cả 4 preset đều khớp nhãn mong đợi và chạy đúng trained_ml
+            for preset in PRESET_EMAILS:
+                res = predict_email(
+                    text=preset["email"]["body"],
+                    subject=preset["email"]["subject"],
+                    sender=preset["email"]["sender"],
+                    model_name="svm",
+                )
+                self.assertEqual(res["label"], preset["expected"], msg=f"Preset {preset['id']} sai nhãn")
+                self.assertEqual(res["model_mode"], "trained_ml")
+
+            # 2. Email tiếng Việt hợp lệ có giờ 08:00 và phòng C.302 không được nhận nhầm thành Spam
+            vn_ham = predict_email(
+                subject="Thông báo lịch báo cáo đồ án Phân tích và Nhận dạng mẫu",
+                text=(
+                    "Chào các nhóm sinh viên, buổi báo cáo cuối kỳ sẽ diễn ra vào lúc 08:00 sáng "
+                    "thứ Sáu tại phòng C.302. Các nhóm nộp trước quyển báo cáo."
+                ),
+                model_name="svm",
+            )
+            self.assertEqual(vn_ham["label"], "ham")
+            self.assertEqual(vn_ham["model_mode"], "trained_ml_oov_fallback")
+            self.assertIsNotNone(vn_ham["oov_warning"])
+
+            # 3. Email tiếng Việt có dấu hiệu lừa đảo vẫn bị bắt Spam
+            vn_spam = predict_email(
+                subject="CẢNH BÁO KHẨN CẤP: Trúng thưởng khuyến mãi miễn phí!",
+                text="Truy cập ngay http://xac-minh-247.com nhận thưởng $200 miễn phí!",
+                model_name="svm",
+            )
+            self.assertEqual(vn_spam["label"], "spam")
+        finally:
+            predict_module._CACHE.clear()
+            predict_module._CACHE.update(prev_cache)
 
 
 if __name__ == "__main__":

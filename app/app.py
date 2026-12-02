@@ -78,8 +78,8 @@ PRESET_EMAILS = [
         "expected": "spam",
         "email": {
             "sender": "security-alert@verify-account-login.net",
-            "subject": "CẢNH BÁO KHẨN CẤP: Tài khoản ngân hàng của bạn sắp bị khóa!",
-            "body": "Chúng tôi phát hiện đăng nhập bất thường. Vui lòng truy cập ngay http://xac-minh-tai-khoan-247.com để nhập password, mã OTP nhận khuyến mãi hoàn tiền $200 miễn phí ngay hôm nay!",
+            "subject": "URGENT SECURITY ALERT: Your bank account will be suspended!",
+            "body": "We detected unusual login activity on your account. Please click http://verify-account-247.com immediately to verify your password and OTP code, and claim your $200 FREE cashback bonus today!",
             "note": "Mẫu Phishing đánh cắp tài khoản",
         },
     },
@@ -89,8 +89,8 @@ PRESET_EMAILS = [
         "expected": "ham",
         "email": {
             "sender": "khoacntt@sgu.edu.vn",
-            "subject": "Thông báo lịch báo cáo đồ án Phân tích và Nhận dạng mẫu",
-            "body": "Chào các nhóm sinh viên, buổi báo cáo cuối kỳ sẽ diễn ra vào lúc 08:00 sáng thứ Sáu tại phòng C.302. Các nhóm nộp trước quyển báo cáo và kiểm tra kỹ phần demo trên máy cá nhân.",
+            "subject": "Schedule for Pattern Recognition Final Project Presentation",
+            "body": "Dear student teams, the final project presentation will take place at 08:00 AM this Friday in room C.302. Please submit your final report in advance and double-check your live demo on your laptop.",
             "note": "Mẫu email học vụ hợp lệ",
         },
     },
