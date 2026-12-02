@@ -120,6 +120,20 @@ class TestSpamGuardML(unittest.TestCase):
         self.assertEqual(r_batch.status_code, 200)
         self.assertEqual(r_batch.get_json()["total_rows"], 2)
 
+        # Kiểm tra upload trực tiếp file định dạng data/processed/test.csv (raw_text, clean_text, label_num, label)
+        processed_csv = (
+            b"raw_text,clean_text,label_num,label,char_length,word_count\n"
+            b"Win $5000 free cash click http://x.biz,win moneytoken numtoken free cash click urltoken,1,spam,38,7\n"
+            b"See you in class tomorrow morning,class tomorrow morning,0,ham,33,3\n"
+        )
+        r_batch_proc = self.client.post(
+            "/api/predict-batch",
+            data={"file": (BytesIO(processed_csv), "test.csv")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(r_batch_proc.status_code, 200)
+        self.assertEqual(r_batch_proc.get_json()["total_rows"], 2)
+
     def test_oov_vietnamese_ham_and_english_presets_with_trained_models(self) -> None:
         # Giả lập bộ TF-IDF + 3 mô hình train trên tập tiếng Anh nơi numtoken xuất hiện dày đặc ở Spam
         train_texts = [

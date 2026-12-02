@@ -164,12 +164,14 @@ def load_and_clean_dataset(csv_path: str | Path) -> pd.DataFrame:
         return None
 
     label_col = pick_col("label_num", "category", "label", "v1", "class", "spam", "target", "type")
-    body_col = pick_col("message", "text", "v2", "email", "body", "content", "sms", "email_text")
+    body_col = pick_col(
+        "message", "text", "v2", "email", "body", "content", "sms", "email_text", "raw_text", "clean_text"
+    )
     subj_col = pick_col("subject", "title")
 
     if body_col is None:
         raise ValueError(
-            f"File CSV thiếu cột nội dung email (hỗ trợ: Message, text, v2, email, body). "
+            f"File CSV thiếu cột nội dung email (hỗ trợ: Message, text, v2, email, body, raw_text, clean_text). "
             f"Các cột hiện có: {list(raw_df.columns)}"
         )
 
