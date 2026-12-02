@@ -15,7 +15,7 @@
     "f1_score": 0.913,
     "roc_auc": 0.9881,
     "train_seconds": 0.015,
-    "ms_per_sample": 0.0069
+    "ms_per_sample": 0.0052
   },
   "confusion_matrix": [
     [
