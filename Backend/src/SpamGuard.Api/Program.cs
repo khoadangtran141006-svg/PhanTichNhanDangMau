@@ -40,6 +40,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "ok",
