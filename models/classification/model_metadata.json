@@ -1,6 +1,6 @@
 {
   "winner": "SVM",
-  "trained_at": "2026-12-02T20:44:31",
+  "trained_at": "2026-12-02T20:53:18",
   "dataset_file": "spam_email.csv",
   "total_samples": 5050,
   "train_samples": 4040,
