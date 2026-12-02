@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SpamGuard.Api/SpamGuard.Api.csproj" />
+    <Project Path="src/SpamGuard.Application/SpamGuard.Application.csproj" />
+    <Project Path="src/SpamGuard.Domain/SpamGuard.Domain.csproj" />
+    <Project Path="src/SpamGuard.Infrastructure/SpamGuard.Infrastructure.csproj" />
+  </Folder>
+</Solution>

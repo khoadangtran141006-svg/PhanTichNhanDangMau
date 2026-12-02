@@ -1,0 +1,76 @@
+{
+  "info": {
+    "_postman_id": "7a8219b0-letter-2026-spamguard-ml",
+    "name": "SpamGuard ML — Hệ thống Phân loại Email Spam / Ham",
+    "description": "Bộ sưu tập kiểm thử RESTful API cho Python Flask AI (cổng 5000) và ASP.NET Core 10 SpamGuard.Api (cổng 5049) trên nhánh Letter.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "python_url", "value": "http://127.0.0.1:5000" },
+    { "key": "backend_url", "value": "http://127.0.0.1:5049" }
+  ],
+  "item": [
+    {
+      "name": "1. Python Flask AI Service (Port 5000)",
+      "item": [
+        {
+          "name": "GET /api/health — Kiểm tra trạng thái AI & TF-IDF",
+          "request": { "method": "GET", "url": "{{python_url}}/api/health" }
+        },
+        {
+          "name": "GET /api/samples — Lấy các mẫu Email Spam / Ham",
+          "request": { "method": "GET", "url": "{{python_url}}/api/samples" }
+        },
+        {
+          "name": "POST /api/predict-email — Phân loại Email Spam & Lưu DB",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{python_url}}/api/predict-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"promo@lucky-prize.biz\",\n  \"subject\": \"URGENT! You WON $5,000 FREE cash prize!\",\n  \"body\": \"Click http://claim-prize-now.biz immediately to verify your account and claim your guaranteed reward!\",\n  \"note\": \"Test từ Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/predict-preview — Kiểm tra nhanh Email Ham (Không lưu DB)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{python_url}}/api/predict-preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"khoacntt@sgu.edu.vn\",\n  \"subject\": \"Lịch báo cáo đồ án cuối kỳ\",\n  \"body\": \"Nhóm chuẩn bị slide thuyết trình vào sáng thứ Sáu tuần này tại phòng C.302 nhé.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/model-info — Xem bảng đối sánh 3 mô hình & Confusion Matrix",
+          "request": { "method": "GET", "url": "{{python_url}}/api/model-info" }
+        },
+        {
+          "name": "POST /api/reload-model — Nạp nóng lại TF-IDF & 3 model .pkl",
+          "request": { "method": "POST", "url": "{{python_url}}/api/reload-model" }
+        }
+      ]
+    },
+    {
+      "name": "2. .NET 10 SpamGuard.Api Backend (Port 5049)",
+      "item": [
+        {
+          "name": "GET /api/health — Kiểm tra trạng thái .NET 10 API",
+          "request": { "method": "GET", "url": "{{backend_url}}/api/health" }
+        },
+        {
+          "name": "GET /api/SpamPredictions — Liệt kê nhật ký phân loại Email",
+          "request": { "method": "GET", "url": "{{backend_url}}/api/SpamPredictions" }
+        },
+        {
+          "name": "GET /api/SpamPredictions/stats — Thống kê tỷ lệ Spam / Ham",
+          "request": { "method": "GET", "url": "{{backend_url}}/api/SpamPredictions/stats" }
+        }
+      ]
+    }
+  ]
+}

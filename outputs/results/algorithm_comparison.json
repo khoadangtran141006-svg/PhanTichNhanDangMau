@@ -1,0 +1,9 @@
+{
+  "status": "awaiting_dataset",
+  "winner": null,
+  "trained_at": null,
+  "dataset_file": "spam_email.csv",
+  "note": "Đặt file spam_email.csv vào data/raw/ và chạy các Notebook 00..04 (hoặc python train_spam_model.py) để sinh báo cáo thực nghiệm.",
+  "holdout_metrics": {},
+  "confusion_matrices": {}
+}

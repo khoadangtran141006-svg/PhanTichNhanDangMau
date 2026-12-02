@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Dataset thô (đặt spam_email.csv vào data/raw/)
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# .NET
+Backend/**/bin/
+Backend/**/obj/
+Backend/.vs/
+**/predictions_local.json
+
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
