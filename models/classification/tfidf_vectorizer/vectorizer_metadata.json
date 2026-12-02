@@ -1,0 +1,11 @@
+{
+  "saved_at": "2026-12-02T19:42:12",
+  "vocab_size": 5543,
+  "max_features": 6000,
+  "ngram_range": [
+    1,
+    2
+  ],
+  "min_df": 2,
+  "train_documents": 4040
+}

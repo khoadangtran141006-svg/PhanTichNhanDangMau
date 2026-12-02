@@ -1,0 +1,36 @@
+{
+  "slug": "svm",
+  "algorithm_key": "SVM",
+  "algorithm_label": "Support Vector Machine (Linear SVM)",
+  "dataset_file": "spam_email.csv",
+  "total_samples": 5050,
+  "train_samples": 4040,
+  "test_samples": 1010,
+  "spam_samples": 595,
+  "ham_samples": 4455,
+  "holdout_metrics": {
+    "accuracy": 0.9871,
+    "precision": 0.9732,
+    "recall": 0.916,
+    "f1_score": 0.9437,
+    "roc_auc": 0.988,
+    "train_seconds": 0.346,
+    "ms_per_sample": 0.044
+  },
+  "confusion_matrix": [
+    [
+      888,
+      3
+    ],
+    [
+      10,
+      109
+    ]
+  ],
+  "cv_metrics": {
+    "f1_mean": 0.9343,
+    "f1_std": 0.0141,
+    "accuracy_mean": 0.9849,
+    "accuracy_std": 0.0032
+  }
+}

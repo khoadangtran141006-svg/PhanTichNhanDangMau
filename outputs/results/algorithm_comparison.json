@@ -1,9 +1,96 @@
 {
-  "status": "awaiting_dataset",
-  "winner": null,
-  "trained_at": null,
+  "status": "trained",
+  "winner": "SVM",
+  "trained_at": "2026-12-02T19:55:38",
   "dataset_file": "spam_email.csv",
-  "note": "Đặt file spam_email.csv vào data/raw/ và chạy các Notebook 00..04 (hoặc python train_spam_model.py) để sinh báo cáo thực nghiệm.",
-  "holdout_metrics": {},
-  "confusion_matrices": {}
+  "total_samples": 5050,
+  "train_samples": 4040,
+  "test_samples": 1010,
+  "spam_samples": 595,
+  "ham_samples": 4455,
+  "vocab_size": 5543,
+  "holdout_metrics": {
+    "NaiveBayes": {
+      "accuracy": 0.9802,
+      "precision": 0.9459,
+      "recall": 0.8824,
+      "f1_score": 0.913,
+      "roc_auc": 0.9881,
+      "train_seconds": 0.015,
+      "ms_per_sample": 0.0069
+    },
+    "SVM": {
+      "accuracy": 0.9871,
+      "precision": 0.9732,
+      "recall": 0.916,
+      "f1_score": 0.9437,
+      "roc_auc": 0.988,
+      "train_seconds": 0.346,
+      "ms_per_sample": 0.044
+    },
+    "LogisticRegression": {
+      "accuracy": 0.9861,
+      "precision": 0.9412,
+      "recall": 0.9412,
+      "f1_score": 0.9412,
+      "roc_auc": 0.9862,
+      "train_seconds": 0.389,
+      "ms_per_sample": 0.0428
+    }
+  },
+  "confusion_matrices": {
+    "NaiveBayes": [
+      [
+        885,
+        6
+      ],
+      [
+        14,
+        105
+      ]
+    ],
+    "SVM": [
+      [
+        888,
+        3
+      ],
+      [
+        10,
+        109
+      ]
+    ],
+    "LogisticRegression": [
+      [
+        884,
+        7
+      ],
+      [
+        7,
+        112
+      ]
+    ]
+  },
+  "cross_validation": {
+    "folds": 5,
+    "summary": {
+      "NaiveBayes": {
+        "f1_mean": 0.9426,
+        "f1_std": 0.02,
+        "accuracy_mean": 0.9869,
+        "accuracy_std": 0.0044
+      },
+      "SVM": {
+        "f1_mean": 0.9343,
+        "f1_std": 0.0141,
+        "accuracy_mean": 0.9849,
+        "accuracy_std": 0.0032
+      },
+      "LogisticRegression": {
+        "f1_mean": 0.9215,
+        "f1_std": 0.0108,
+        "accuracy_mean": 0.9817,
+        "accuracy_std": 0.0023
+      }
+    }
+  }
 }
