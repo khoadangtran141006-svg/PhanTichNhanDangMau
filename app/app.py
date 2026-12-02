@@ -22,7 +22,11 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.openapi import OPENAPI_SPEC
 from src.data.clean_data import load_and_clean_dataset
-from src.models.classification import get_engine
+from src.inference.predict import (
+    get_inference_state,
+    predict_email,
+    reload_inference_models,
+)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB CSV limit
@@ -186,16 +190,17 @@ def standalone_swagger_ui():
 
 @app.route("/api/health", methods=["GET"])
 def health():
-    engine = get_engine()
+    state = get_inference_state()
     raw_csv_exists = any((ROOT_DIR / "data" / "raw").glob("*.csv"))
     return jsonify(
         {
             "status": "ok",
             "service": "SpamGuard Python AI Service",
             "dataset_present": raw_csv_exists,
-            "model_ready": engine.is_trained,
-            "model_mode": "trained_ml" if engine.is_trained else "demo_baseline",
-            "winner": engine.winner,
+            "model_ready": state["model_ready"],
+            "model_mode": state["model_mode"],
+            "winner": state["winner"],
+            "available_models": state["available_models"],
             "backend_target": SPAMGUARD_API_URL,
         }
     )
@@ -210,15 +215,21 @@ def _handle_single_prediction(save_to_backend: bool):
     payload = request.get_json(silent=True) or {}
     sender = str(payload.get("sender") or "").strip()
     subject = str(payload.get("subject") or "").strip()
-    body = str(payload.get("body") or "").strip()
+    body = str(payload.get("body") or payload.get("text") or "").strip()
+    model_name = str(payload.get("model_name") or "auto").strip()
     note = str(payload.get("note") or "").strip() or None
 
     if not subject and not body:
         return jsonify({"status": "error", "message": "Vui lòng nhập tiêu đề hoặc nội dung email."}), 400
 
-    engine = get_engine()
+    # Gọi trực tiếp hàm predict_email() tập trung từ src/inference/predict.py
     try:
-        result = engine.predict_email(subject=subject, body=body, sender=sender)
+        result = predict_email(
+            text=body,
+            model_name=model_name,
+            subject=subject,
+            sender=sender,
+        )
     except ValueError as exc:
         return jsonify({"status": "error", "message": str(exc)}), 400
 
@@ -235,6 +246,7 @@ def _handle_single_prediction(save_to_backend: bool):
         "risk_code": result["risk_code"],
         "risk_label": result["risk_label"],
         "algorithm": result["algorithm"],
+        "model_used": result["model_used"],
         "predicted_at": now_iso,
         "note": note,
     }
@@ -295,13 +307,13 @@ def predict_batch():
         if tmp_path and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
 
-    engine = get_engine()
+    state = get_inference_state()
     items = []
     spam_cnt = 0
     subset = df.head(300)
 
     for idx, row in subset.iterrows():
-        pred = engine.predict_email(subject="", body=str(row["raw_text"]))
+        pred = predict_email(text=str(row["raw_text"]), model_name="auto")
         if pred["is_spam"]:
             spam_cnt += 1
         actual_lbl = str(row["label"]) if "label" in row and row["label"] in {"spam", "ham"} else None
@@ -316,6 +328,7 @@ def predict_batch():
                 "confidence_score": pred["confidence_score"],
                 "risk_label": pred["risk_label"],
                 "algorithm": pred["algorithm"],
+                "model_used": pred["model_used"],
             }
         )
 
@@ -325,7 +338,7 @@ def predict_batch():
             "status": "success",
             "filename": uploaded.filename,
             "total_rows": total,
-            "model_mode": "trained_ml" if engine.is_trained else "demo_baseline",
+            "model_mode": state["model_mode"],
             "summary": {
                 "spam_count": spam_cnt,
                 "ham_count": total - spam_cnt,
@@ -338,21 +351,22 @@ def predict_batch():
 
 @app.route("/api/model-info", methods=["GET"])
 def model_info():
-    engine = get_engine()
+    state = get_inference_state()
     raw_files = [p.name for p in sorted((ROOT_DIR / "data" / "raw").glob("*.csv"))]
     return jsonify(
         {
             "status": "success",
-            "model_ready": engine.is_trained,
-            "model_mode": "trained_ml" if engine.is_trained else "demo_baseline",
-            "winner": engine.winner,
+            "model_ready": state["model_ready"],
+            "model_mode": state["model_mode"],
+            "winner": state["winner"],
+            "available_models": state["available_models"],
             "raw_csv_files": raw_files,
-            "metadata": engine.metadata,
-            "algorithm_comparison": engine.comparison_report,
+            "metadata": state["metadata"],
+            "algorithm_comparison": state["algorithm_comparison"],
             "note": (
-                "Đang sử dụng bộ TF-IDF & 3 mô hình đã huấn luyện từ spam_email.csv."
-                if engine.is_trained
-                else "Đang chạy chế độ Demo Baseline. Hãy đặt spam_email.csv vào data/raw/, chạy các Notebook 00..04 (hoặc python train_spam_model.py) rồi bấm 'Nạp lại mô hình (.pkl)'."
+                "Đang sử dụng bộ TF-IDF & 3 mô hình đã huấn luyện từ data/processed/train.csv."
+                if state["model_ready"]
+                else "Đang chạy chế độ Demo Baseline. Hãy đặt spam_email.csv vào data/raw/, chạy Notebook 00..04 (hoặc python train_spam_model.py) rồi bấm 'Nạp lại mô hình (.pkl)'."
             ),
         }
     )
@@ -360,17 +374,17 @@ def model_info():
 
 @app.route("/api/reload-model", methods=["POST"])
 def reload_model():
-    engine = get_engine()
-    ready = engine.reload()
+    state = reload_inference_models()
     return jsonify(
         {
             "status": "success",
-            "model_ready": ready,
-            "model_mode": "trained_ml" if ready else "demo_baseline",
-            "winner": engine.winner,
+            "model_ready": state["model_ready"],
+            "model_mode": state["model_mode"],
+            "winner": state["winner"],
+            "available_models": state["available_models"],
             "message": (
-                f"Đã nạp lại bộ TF-IDF và 3 mô hình thành công! Mô hình chính: {engine.winner}."
-                if ready
+                f"Đã nạp lại bộ TF-IDF và các mô hình thành công! Mô hình chính: {state['winner']}."
+                if state["model_ready"]
                 else "Chưa tìm thấy trọng số .pkl đã huấn luyện trong models/classification/. Hệ thống tiếp tục ở chế độ Demo Baseline."
             ),
         }

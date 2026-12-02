@@ -1,28 +1,43 @@
+# === Dữ liệu CSV thô và đã xử lý (giữ cấu trúc thư mục bằng .gitkeep) ===
+data/raw/*.csv
+data/processed/*.csv
+!data/raw/.gitkeep
+!data/raw/README.md
+!data/processed/.gitkeep
+
+# === Trọng số mô hình & TF-IDF đã huấn luyện (.pkl) ===
+models/classification/**/*.pkl
+models/classification/*.pkl
+!models/classification/**/.gitkeep
+
+# === Python cache & môi trường ảo ===
 __pycache__/
-*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
 venv/
 .venv/
 .env
+
+# === Jupyter Notebook checkpoints ===
 .ipynb_checkpoints/
-.pytest_cache/
 
-# Dataset thô (đặt spam_email.csv vào data/raw/)
-data/raw/*
-!data/raw/README.md
-data/processed/*
-!data/processed/.gitkeep
-
-# Frontend
+# === Frontend (React / Vite) ===
+node_modules/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
 
-# .NET
+# === .NET Backend ===
+bin/
+obj/
 Backend/**/bin/
 Backend/**/obj/
 Backend/.vs/
 **/predictions_local.json
 
+# === IDE & Hệ điều hành ===
 .vscode/
 .idea/
 Thumbs.db

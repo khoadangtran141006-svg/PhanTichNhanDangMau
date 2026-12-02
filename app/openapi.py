@@ -201,12 +201,21 @@ OPENAPI_SPEC = {
                     "sender": {"type": "string", "example": "promo@offer.com"},
                     "subject": {"type": "string", "example": "Congratulations! Claim your free voucher"},
                     "body": {"type": "string", "example": "Click here to claim your $1000 reward today!"},
+                    "model_name": {
+                        "type": "string",
+                        "enum": ["auto", "naive_bayes", "svm", "logistic_regression"],
+                        "default": "auto",
+                        "description": "Chọn mô hình suy luận trong src/inference/predict.py",
+                    },
                     "note": {"type": "string", "example": "Kiểm tra email nghi vấn"},
                 },
             },
             "EmailPredictionResult": {
                 "type": "object",
                 "properties": {
+                    "label": {"type": "string", "enum": ["ham", "spam"], "example": "spam"},
+                    "confidence": {"type": "number", "example": 0.942},
+                    "model_used": {"type": "string", "example": "naive_bayes"},
                     "status": {"type": "string", "example": "success"},
                     "predicted_class": {"type": "integer", "enum": [0, 1], "example": 1},
                     "predicted_label": {"type": "string", "enum": ["ham", "spam"], "example": "spam"},

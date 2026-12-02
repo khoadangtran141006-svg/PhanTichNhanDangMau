@@ -16,17 +16,18 @@
 EmailSH/
 ├── data/
 │   ├── raw/README.md                                     # Đặt file spam_email.csv vào đây
-│   └── processed/                                        # Lưu cleaned_emails.csv sau tiền xử lý
+│   └── processed/                                        # Lưu train.csv (80%) & test.csv (20%) chia sẵn từ Notebook 00
 ├── notebooks/
-│   ├── 00_eda_data_cleaning/eda_data_cleaning.ipynb      # Khám phá dữ liệu + tiền xử lý văn bản + fit TF-IDF
-│   ├── 01_naive_bayes/naive_bayes.ipynb                  # Huấn luyện + đánh giá Multinomial Naive Bayes
-│   ├── 02_svm/svm.ipynb                                  # Huấn luyện + đánh giá Linear SVM
-│   ├── 03_logistic_regression/logistic_regression.ipynb  # Huấn luyện + đánh giá Logistic Regression
+│   ├── 00_eda_data_cleaning/eda_data_cleaning.ipynb      # EDA + tiền xử lý + chia train.csv/test.csv (80/20) + fit TF-IDF
+│   ├── 01_naive_bayes/naive_bayes.ipynb                  # Đọc train.csv/test.csv -> Train + đánh giá Naive Bayes
+│   ├── 02_svm/svm.ipynb                                  # Đọc train.csv/test.csv -> Train + đánh giá Linear SVM
+│   ├── 03_logistic_regression/logistic_regression.ipynb  # Đọc train.csv/test.csv -> Train + đánh giá Logistic Regression
 │   └── 04_model_comparison/model_comparison.ipynb        # Tổng hợp, đối sánh 3 thuật toán
 ├── src/
-│   ├── data/clean_data.py                                # Đọc CSV, làm sạch & chuẩn hóa văn bản email
+│   ├── data/clean_data.py                                # Đọc CSV, làm sạch văn bản (lowercase, bỏ ký tự đặc biệt, stop words) & chia 80/20
 │   ├── features/feature_extraction.py                    # Hàm khởi tạo, lưu/nạp TF-IDF Vectorizer
-│   └── models/classification.py                          # Định nghĩa 3 thuật toán + hàm train/evaluate chung
+│   ├── models/classification.py                          # Định nghĩa 3 thuật toán + hàm train/evaluate chung
+│   └── inference/predict.py                              # Module suy luận tập trung: predict_email(text, model_name)
 ├── models/classification/
 │   ├── naive_bayes/                                      # Trọng số naive_bayes_model.pkl + metrics.json
 │   ├── svm/                                              # Trọng số svm_model.pkl + metrics.json
