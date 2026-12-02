@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
 import numpy as np
@@ -327,3 +327,89 @@ def predict_email(
         "comparisons": comparisons,
         "algorithm_comparison": _CACHE["comparison_report"],
     }
+
+
+def predict_batch_dataframe(
+    df: Any,
+    model_name: str = "auto",
+    max_rows: int = 10000,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Dự đoán hàng loạt bằng ma trận TF-IDF vector hóa để xử lý hàng nghìn email trong vài chục ms."""
+    _ensure_loaded()
+    selected_slug = _resolve_requested_slug(model_name)
+
+    subset = df.head(max_rows) if max_rows and len(df) > max_rows else df
+    raw_texts = subset["raw_text"].fillna("").astype(str).tolist()
+    clean_texts = (
+        subset["clean_text"].fillna("").astype(str).tolist()
+        if "clean_text" in subset.columns
+        else [clean_email_text(t) for t in raw_texts]
+    )
+    has_label = "label" in subset.columns
+    actual_labels = subset["label"].tolist() if has_label else [None] * len(raw_texts)
+
+    vectorizer = _CACHE["vectorizer"]
+    trained_models: Dict[str, Any] = _CACHE["models"]
+    is_trained = vectorizer is not None and len(trained_models) > 0
+
+    if is_trained:
+        if selected_slug not in trained_models:
+            selected_slug = next(iter(trained_models.keys()))
+        clf = trained_models[selected_slug]
+        X_tfidf = vectorizer.transform(clean_texts)
+        proba_mat = clf.predict_proba(X_tfidf)
+        ml_probs = proba_mat[:, 1] if proba_mat.shape[1] > 1 else proba_mat[:, 0]
+        lexical_vocab = {
+            term
+            for term in vectorizer.vocabulary_.keys()
+            if not all(part in _PLACEHOLDER_TOKENS for part in str(term).split())
+        }
+    else:
+        ml_probs = None
+        lexical_vocab = set()
+
+    algo_key, _ = ALGORITHM_SLUGS[selected_slug]
+    items: List[Dict[str, Any]] = []
+    spam_cnt = 0
+
+    for pos, (raw_t, clean_t, act_lbl) in enumerate(zip(raw_texts, clean_texts, actual_labels)):
+        if is_trained and ml_probs is not None:
+            tokens = clean_t.split()
+            has_lexical = any(tok in lexical_vocab for tok in tokens)
+            if not has_lexical and len(tokens) >= 2:
+                has_lexical = any(
+                    f"{tokens[i]} {tokens[i + 1]}" in lexical_vocab for i in range(len(tokens) - 1)
+                )
+            if has_lexical:
+                p_spam = round(float(np.clip(ml_probs[pos], 0.0, 1.0)), 4)
+            else:
+                signals = extract_email_signal_stats("", raw_t)
+                p_spam = _demo_baseline_probabilities(signals, clean_t)[selected_slug]
+        else:
+            signals = extract_email_signal_stats("", raw_t)
+            p_spam = _demo_baseline_probabilities(signals, clean_t)[selected_slug]
+
+        pred_cls = 1 if p_spam >= 0.50 else 0
+        if pred_cls == 1:
+            spam_cnt += 1
+        pred_lbl = "spam" if pred_cls == 1 else "ham"
+        conf = round(p_spam if pred_cls == 1 else (1.0 - p_spam), 4)
+        risk = resolve_risk_level(p_spam)
+        norm_actual = str(act_lbl) if act_lbl in {"spam", "ham"} else None
+
+        items.append(
+            {
+                "row_index": pos + 1,
+                "text_preview": raw_t[:140],
+                "actual_label": norm_actual,
+                "predicted_label": pred_lbl,
+                "predicted_class": pred_cls,
+                "spam_probability": p_spam,
+                "confidence_score": conf,
+                "risk_label": risk["label"],
+                "algorithm": algo_key,
+                "model_used": selected_slug,
+            }
+        )
+
+    return items, spam_cnt

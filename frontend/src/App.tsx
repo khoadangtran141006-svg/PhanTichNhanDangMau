@@ -620,6 +620,13 @@ export default function App() {
                     ))}
                   </tbody>
                 </table>
+                {batchResult.items.length > 100 && (
+                  <div style={{ marginTop: 10, fontSize: 12.5, color: '#585268' }}>
+                    Đang hiển thị xem trước <b>100 / {batchResult.total_rows}</b> email đầu tiên trên bảng để giao diện
+                    mượt. Các thẻ thống kê phía trên và nút <b>Xuất Báo cáo CSV</b> chứa đầy đủ toàn bộ{' '}
+                    <b>{batchResult.total_rows}</b> dòng.
+                  </div>
+                )}
               </>
             )}
           </div>

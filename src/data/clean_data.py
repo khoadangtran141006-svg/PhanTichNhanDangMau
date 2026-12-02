@@ -136,7 +136,7 @@ def extract_email_signal_stats(subject: str, body: str) -> Dict[str, Any]:
     }
 
 
-def load_and_clean_dataset(csv_path: str | Path) -> pd.DataFrame:
+def load_and_clean_dataset(csv_path: str | Path, deduplicate: bool = True) -> pd.DataFrame:
     """Đọc file spam_email.csv (hỗ trợ nhiều biến thể tên cột), làm sạch văn bản và loại trùng lặp."""
     path = Path(csv_path)
     if not path.is_file():
@@ -190,9 +190,9 @@ def load_and_clean_dataset(csv_path: str | Path) -> pd.DataFrame:
         out["label_num"] = out["label_num"].astype(int)
         out["label"] = out["label_num"].map({0: "ham", 1: "spam"})
 
-    # Loại bỏ các dòng trống sau khi làm sạch và khử trùng lặp
+    # Loại bỏ các dòng trống sau khi làm sạch và khử trùng lặp (nếu bật deduplicate cho bước train/EDA)
     out = out[out["clean_text"].str.len() >= 2].copy()
-    if "label_num" in out.columns:
+    if deduplicate and "label_num" in out.columns:
         out = out.drop_duplicates(subset=["clean_text", "label_num"]).reset_index(drop=True)
     else:
         out = out.reset_index(drop=True)

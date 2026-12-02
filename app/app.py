@@ -24,6 +24,7 @@ from app.openapi import OPENAPI_SPEC
 from src.data.clean_data import load_and_clean_dataset
 from src.inference.predict import (
     get_inference_state,
+    predict_batch_dataframe,
     predict_email,
     reload_inference_models,
 )
@@ -300,7 +301,7 @@ def predict_batch():
         with tempfile.NamedTemporaryFile(delete=False, suffix=".csv") as tmp:
             uploaded.save(tmp.name)
             tmp_path = Path(tmp.name)
-        df = load_and_clean_dataset(tmp_path)
+        df = load_and_clean_dataset(tmp_path, deduplicate=False)
     except Exception as exc:
         return jsonify({"status": "error", "message": str(exc)}), 400
     finally:
@@ -308,29 +309,7 @@ def predict_batch():
             tmp_path.unlink(missing_ok=True)
 
     state = get_inference_state()
-    items = []
-    spam_cnt = 0
-    subset = df.head(300)
-
-    for idx, row in subset.iterrows():
-        pred = predict_email(text=str(row["raw_text"]), model_name="auto")
-        if pred["is_spam"]:
-            spam_cnt += 1
-        actual_lbl = str(row["label"]) if "label" in row and row["label"] in {"spam", "ham"} else None
-        items.append(
-            {
-                "row_index": int(idx) + 1,
-                "text_preview": str(row["raw_text"])[:140],
-                "actual_label": actual_lbl,
-                "predicted_label": pred["predicted_label"],
-                "predicted_class": pred["predicted_class"],
-                "spam_probability": pred["spam_probability"],
-                "confidence_score": pred["confidence_score"],
-                "risk_label": pred["risk_label"],
-                "algorithm": pred["algorithm"],
-                "model_used": pred["model_used"],
-            }
-        )
+    items, spam_cnt = predict_batch_dataframe(df, model_name="auto", max_rows=10000)
 
     total = len(items)
     return jsonify(

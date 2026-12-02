@@ -134,6 +134,26 @@ class TestSpamGuardML(unittest.TestCase):
         self.assertEqual(r_batch_proc.status_code, 200)
         self.assertEqual(r_batch_proc.get_json()["total_rows"], 2)
 
+        # Kiểm tra quét hàng loạt > 300 dòng (ví dụ 450 dòng, không còn bị cắt ở 300)
+        large_lines = ["raw_text,clean_text,label_num,label,char_length,word_count"]
+        for idx in range(450):
+            if idx % 2 == 0:
+                large_lines.append(
+                    f"Win $5000 free cash click http://x.biz #{idx},win moneytoken numtoken free cash click urltoken,1,spam,42,7"
+                )
+            else:
+                large_lines.append(
+                    f"Project meeting schedule room {idx} tomorrow,project meeting schedule room numtoken tomorrow,0,ham,42,6"
+                )
+        large_csv = ("\n".join(large_lines) + "\n").encode("utf-8")
+        r_large = self.client.post(
+            "/api/predict-batch",
+            data={"file": (BytesIO(large_csv), "full_test.csv")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(r_large.status_code, 200)
+        self.assertEqual(r_large.get_json()["total_rows"], 450)
+
     def test_oov_vietnamese_ham_and_english_presets_with_trained_models(self) -> None:
         # Giả lập bộ TF-IDF + 3 mô hình train trên tập tiếng Anh nơi numtoken xuất hiện dày đặc ở Spam
         train_texts = [
