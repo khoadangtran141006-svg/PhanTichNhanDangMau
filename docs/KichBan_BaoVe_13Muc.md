@@ -29,9 +29,9 @@ Dự án trên nhánh `Letter` đã đáp ứng **đầy đủ 13 / 13 mục** y
   2. *Tiêu chí 2 (`Precision` cao / bắt nhầm Ham thấp nhất):* Bắt nhầm email công việc/học tập nguy hiểm hơn sót thư quảng cáo -> trên `891` email Ham tập Test, **SVM chỉ nhầm `3` mẫu (`Precision = 97.32%`)**.
 - **Slide 9 (Mục 10 — Nguồn gốc dữ liệu):** Bộ *SMS/Email Spam Collection* trên kho **UCI**, chủ sở hữu là **Tiago A. Almeida** (ĐH São Carlos, Brazil) và **José María Gómez Hidalgo** (Optenet, Tây Ban Nha), công bố tại *ACM DocEng 2011*, tổng hợp từ 4 nguồn: diễn đàn Grumbletext (Anh), NUS Corpus (ĐH Quốc gia Singapore), luận án TS của Caroline Tag và dự án Spam Corpus v.0.1 Big.
 - **Slide 10 (Mục 11 — Thứ tự 3 mô hình):** Mô hình 1 là `Multinomial Naive Bayes` (`alpha=0.3`), Mô hình 2 là `Linear SVM` (`C=1.2`, hiệu chuẩn xác suất Sigmoid — mô hình tốt nhất), Mô hình 3 là `Logistic Regression` (`C=2.0`, điều chuẩn `L2`).
-- **Slide 11 -> 14 (Mục 12 — Sơ đồ luồng 4 Endpoint Python API):** Chỉ theo 5 ô mũi tên từ trái sang phải cho từng API:
-  - `POST /api/predict-email`: Nhận JSON -> Làm sạch & TF-IDF -> Chạy 3 model `.pkl` -> Gửi sang `.NET 10` lưu SQL Server -> Trả JSON.
-  - `POST /api/predict-batch`: Upload CSV -> Chuẩn hóa tên cột -> Vector hóa 1 ma trận `X_tfidf` cho cả lô (tối đa 10.000 dòng) -> Dự đoán hàng loạt -> Xóa file tạm & trả thống kê.
-  - `GET /api/model-info`: Nhận GET -> Đọc `_CACHE` trong RAM (hoặc nạp `.pkl` + `algorithm_comparison.json`) -> Quét `data/raw/` -> Trả thông số và Confusion Matrix.
-  - `GET /api/samples`: Giao diện gọi khi khởi chạy -> Đọc `PRESET_EMAILS` -> Đóng gói JSON -> Gắn CORS -> Render 4 nút mẫu thử.
+- **Slide 11 -> 14 (Mục 12 — Sơ đồ luồng 4 Endpoint Python API):** Đọc thẳng từ trên xuống dưới theo 5 bước trên lưu đồ:
+  - `POST /api/predict-email`: Nhập email & bấm Lưu -> Kiểm tra có nội dung không (trống thì báo lỗi) -> Làm sạch chữ & đổi sang dãy số TF-IDF -> Chạy cả 3 mô hình tính % Spam -> Gửi sang `.NET 10` lưu SQL Server & hiện kết quả.
+  - `POST /api/predict-batch`: Chọn file `.CSV` -> Kiểm tra cột nội dung (thiếu cột thì báo lỗi) -> Làm sạch cả danh sách & đổi sang bảng số TF-IDF -> Chạy SVM gắn nhãn hàng loạt -> Đếm tổng Spam/Ham, xóa file tạm & cho tải Báo cáo CSV.
+  - `GET /api/model-info`: Mở trang Thống kê -> Kiểm tra mô hình có sẵn trên RAM chưa (chưa có thì đọc từ ổ cứng lên RAM) -> Lấy điểm đánh giá 3 thuật toán & tên mô hình tốt nhất (SVM) -> Lấy số liệu 3 Ma trận nhầm lẫn -> Trả về vẽ bảng và biểu đồ.
+  - `GET /api/samples`: Mở trang Web -> Giao diện tự gọi lấy mẫu -> API đọc 4 thư mẫu soạn sẵn (2 Spam + 2 Ham) -> Đóng gói Người gửi, Tiêu đề, Nội dung -> Trả về tạo 4 nút chọn nhanh để bấm thử ngay.
 - **Slide 15 (Mục 13 — Khó khăn & Trải nghiệm):** Nêu đúng 3 vấn đề thực tế đã giải quyết (hiện tượng OOV `numtoken` khi nhập tiếng Việt có số giờ/phòng, tối ưu quét CSV trên 1.000 dòng, và tích hợp Swagger kép `.NET 10` – `Python Flask`).
