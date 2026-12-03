@@ -35,14 +35,9 @@ flowchart TD
     B --> C[Hệ thống làm sạch nội dung email<br/>bỏ ký tự thừa, chuẩn hóa chữ]
     C --> D[Chuyển nội dung thành<br/>dạng số để máy hiểu được]
     D --> E[Mô hình đã học phân tích<br/>và đưa ra kết luận Spam hay Ham]
-    E --> F[Hệ thống ghi nhớ tạm<br/>kết quả vừa phân loại]
-    F --> G[Gửi kết quả này sang<br/>nơi lưu trữ lâu dài để ghi sổ]
-    G --> H{Việc lưu sổ<br/>có thành công không?}
-    H -->|Thành công| I[Đánh dấu: đã lưu vào<br/>cơ sở dữ liệu]
-    H -->|Thất bại/mất kết nối| J[Đánh dấu: chưa lưu được<br/>kèm lý do]
-    I --> K([Trả kết quả cuối<br/>về cho giao diện web])
-    J --> K
-    K --> L[Giao diện hiển thị:<br/>Email này là SPAM hay HAM,<br/>kèm % độ tin cậy]
+    E --> F[Hệ thống lưu<br/>kết quả vừa phân loại vào cơ sở dữ liệu]
+    F --> G([Trả kết quả cuối<br/>về cho giao diện web])
+    G --> H[Giao diện hiển thị:<br/>Email này là SPAM hay HAM,<br/>kèm % độ tin cậy]
 ```
 
 ---
