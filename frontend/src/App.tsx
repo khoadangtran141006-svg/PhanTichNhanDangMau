@@ -72,9 +72,9 @@ function formatDateTime(iso?: string | null): string {
 function SpamBadge({ label, cls }: { label?: string; cls?: number }) {
   const isSpam = cls === 1 || label === 'spam'
   return isSpam ? (
-    <span className="badge-spam">🚨 SPAM (1) — Thư rác</span>
+    <span className="badge-spam">SPAM (1) — Thư rác</span>
   ) : (
-    <span className="badge-ham">✅ HAM (0) — Hợp lệ</span>
+    <span className="badge-ham">HAM (0) — Hợp lệ</span>
   )
 }
 
@@ -100,7 +100,7 @@ function ConfusionMatrixSection({ report }: { report?: AlgorithmComparisonReport
           <div key={algo} className="cm-box" style={{ borderColor: isWin ? '#10b981' : '#e4e0ec' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <strong style={{ fontSize: 13 }}>{algo}</strong>
-              {isWin && <span className="badge-ham">🏆 Winner</span>}
+              {isWin && <span className="badge-ham">Winner</span>}
             </div>
             <table className="data-table" style={{ fontSize: 11.5 }}>
               <thead>
@@ -284,8 +284,8 @@ export default function App() {
         <div className="brand">
           <div className="brand-logo">ESH</div>
           <div>
-            <div className="brand-name">SpamGuard ML</div>
-            <div className="brand-subtitle">TF-IDF • NB • SVM • Logistic</div>
+            <div className="brand-name">EmailSH</div>
+            <div className="brand-subtitle">Hệ thống phân loại Email Spam/Ham</div>
           </div>
         </div>
 
@@ -309,10 +309,9 @@ export default function App() {
 
         <div className="sidebar-bottom">
           <div className="data-note">
-            Đặt <code>spam_email.csv</code> vào <code>data/raw/</code>, chạy Notebook <code>00..04</code> rồi bấm{' '}
-            <b>Nạp lại mô hình</b>.
+            <b>Hệ thống Phân Loại Email Spam và Ham bằng Mô Hình Học Máy</b>.
           </div>
-          <div className="sidebar-version">EmailSH • Nhánh Letter</div>
+          <div className="sidebar-version">EmailSH • Design by Dagkoii</div>
         </div>
       </aside>
 
