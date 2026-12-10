@@ -40,51 +40,48 @@ public class DbConnectionFactory
                     ? "SpamGuard"
                     : builder.InitialCatalog;
 
-                var isLocalWindows =
-                    dataSource.StartsWith(@"localhost\SQLEXPRESS", StringComparison.OrdinalIgnoreCase)
+                if (dataSource.StartsWith(@"localhost\SQLEXPRESS", StringComparison.OrdinalIgnoreCase)
                     || dataSource.StartsWith(@".\SQLEXPRESS", StringComparison.OrdinalIgnoreCase)
-                    || dataSource.Equals("localhost", StringComparison.OrdinalIgnoreCase)
-                    || dataSource.StartsWith("(localdb)", StringComparison.OrdinalIgnoreCase);
-
-                var candidates = isLocalWindows
-                    ? new[]
+                    || dataSource.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+                {
+                    var candidates = new[]
                     {
                         dataSource,
                         @"localhost\SQLEXPRESS",
                         @"localhost\SQLEXPRESS04",
                         "localhost",
                         @"(localdb)\MSSQLLocalDB",
-                    }.Distinct(StringComparer.OrdinalIgnoreCase)
-                    : new[] { dataSource };
+                    }.Distinct(StringComparer.OrdinalIgnoreCase);
 
-                foreach (var server in candidates)
-                {
-                    var masterBuilder = new SqlConnectionStringBuilder(_configuredConnectionString)
+                    foreach (var server in candidates)
                     {
-                        DataSource = server,
-                        InitialCatalog = "master",
-                        ConnectTimeout = isLocalWindows ? 2 : 5,
-                    };
-                    try
-                    {
-                        using var masterConn = new SqlConnection(masterBuilder.ConnectionString);
-                        masterConn.Open();
-                        EnsureSchema(masterConn, server, targetDb);
-
-                        var finalBuilder = new SqlConnectionStringBuilder(_configuredConnectionString)
+                        var masterBuilder = new SqlConnectionStringBuilder(_configuredConnectionString)
                         {
                             DataSource = server,
-                            InitialCatalog = targetDb,
+                            InitialCatalog = "master",
+                            ConnectTimeout = 2,
                         };
-                        _resolvedConnectionString = finalBuilder.ConnectionString;
-                        return _resolvedConnectionString;
-                    }
-                    catch (SqlException)
-                    {
-                    }
-                }
+                        try
+                        {
+                            using var masterConn = new SqlConnection(masterBuilder.ConnectionString);
+                            masterConn.Open();
+                            EnsureSchema(masterConn, server, targetDb);
 
-                return _configuredConnectionString;
+                            var finalBuilder = new SqlConnectionStringBuilder(_configuredConnectionString)
+                            {
+                                DataSource = server,
+                                InitialCatalog = targetDb,
+                            };
+                            _resolvedConnectionString = finalBuilder.ConnectionString;
+                            return _resolvedConnectionString;
+                        }
+                        catch (SqlException)
+                        {
+                        }
+                    }
+
+                    return _configuredConnectionString;
+                }
             }
             catch
             {
