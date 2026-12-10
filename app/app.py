@@ -32,6 +32,12 @@ from src.inference.predict import (
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB CSV limit
 
+_EXTRA_CORS = {
+    o.strip()
+    for o in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
+
 SWAGGER_CORS_ORIGINS = {
     "http://localhost:5049",
     "http://127.0.0.1:5049",
@@ -41,13 +47,14 @@ SWAGGER_CORS_ORIGINS = {
     "http://127.0.0.1:5173",
     "http://localhost:5000",
     "http://127.0.0.1:5000",
-}
+} | _EXTRA_CORS
 
 
 @app.after_request
 def add_swagger_cors_headers(response):
     origin = request.headers.get("Origin")
-    if origin in SWAGGER_CORS_ORIGINS:
+    allow_all = "*" in SWAGGER_CORS_ORIGINS
+    if origin and (allow_all or origin in SWAGGER_CORS_ORIGINS):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
         response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"

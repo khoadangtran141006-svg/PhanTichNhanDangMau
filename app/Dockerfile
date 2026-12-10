@@ -14,4 +14,4 @@ COPY train_spam_model.py ./
 
 EXPOSE 5000
 
-CMD ["python", "app/app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--timeout", "120", "app.app:app"]

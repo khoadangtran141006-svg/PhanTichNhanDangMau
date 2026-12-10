@@ -72,7 +72,7 @@ export type EmailPredictionResult = {
   risk_label: string
   algorithm: string
   algorithm_label: string
-  model_mode: 'trained_ml' | 'demo_baseline'
+  model_mode: 'trained_ml' | 'trained_ml_oov_fallback' | 'demo_baseline'
   model_ready: boolean
   processing_ms: number
   signals: {
@@ -107,7 +107,7 @@ export type BatchPredictionResponse = {
   status: string
   filename: string
   total_rows: number
-  model_mode: 'trained_ml' | 'demo_baseline'
+  model_mode: 'trained_ml' | 'trained_ml_oov_fallback' | 'demo_baseline'
   summary: {
     spam_count: number
     ham_count: number
@@ -119,7 +119,7 @@ export type BatchPredictionResponse = {
 export type ModelInfoResponse = {
   status: string
   model_ready: boolean
-  model_mode: 'trained_ml' | 'demo_baseline'
+  model_mode: 'trained_ml' | 'trained_ml_oov_fallback' | 'demo_baseline'
   winner: string
   raw_csv_files: string[]
   metadata?: {

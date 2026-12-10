@@ -808,10 +808,20 @@ export default function App() {
               Postman kiểm thử sẵn sàng tại <code>postman/SpamGuard_ML.postman_collection.json</code>.
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 14 }}>
-              <a href="http://127.0.0.1:5000/swagger" target="_blank" rel="noreferrer" className="primary-button">
+              <a
+                href={`${window.location.protocol}//${window.location.hostname}:5000/swagger`}
+                target="_blank"
+                rel="noreferrer"
+                className="primary-button"
+              >
                 🐍 Mở Python AI Swagger (5000)
               </a>
-              <a href="http://127.0.0.1:5049/swagger" target="_blank" rel="noreferrer" className="secondary-button">
+              <a
+                href={`${window.location.protocol}//${window.location.hostname}:5049/swagger`}
+                target="_blank"
+                rel="noreferrer"
+                className="secondary-button"
+              >
                 🟣 Mở .NET 10 Swagger Kép (5049)
               </a>
             </div>
