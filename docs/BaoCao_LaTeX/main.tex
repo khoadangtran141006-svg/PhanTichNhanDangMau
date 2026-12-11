@@ -1,0 +1,461 @@
+\documentclass[12pt,a4paper]{article}
+
+% ================= GÓI NGÔN NGỮ & BỐ CỤC CHUẨN PDFLATEX / OVERLEAF =================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,left=3.0cm,right=2.0cm,top=2.0cm,bottom=2.0cm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+% ================= ĐỊNH DẠNG TỐI ƯU CHO BẢN IN TRẮNG ĐEN =================
+\onehalfspacing
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{4pt}
+
+\captionsetup{
+    font={small,it},
+    labelfont={bf},
+    labelsep=colon
+}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small Trang \thepage}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA (THEO ĐÚNG MẪU TRƯỜNG ĐẠI HỌC SÀI GÒN - LOGO SGU)
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.6cm}
+    {\large TRƯỜNG ĐẠI HỌC SÀI GÒN\\[0.22cm]
+    KHOA CÔNG NGHỆ THÔNG TIN\par}
+
+    \vspace{1.6cm}
+    \includegraphics[width=4.5cm]{images/logo_sgu.png}
+
+    \vspace{1.8cm}
+    {\large\bfseries\color{blue} Báo cáo Đồ án\par}
+    \vspace{0.35cm}
+    {\LARGE\bfseries\color{blue} SpamGuard ML - Hệ Thống Phân Loại Email Spam / Ham\par}
+    \vspace{0.35cm}
+    {\color{blue}\rule{0.92\textwidth}{0.9pt}\par}
+
+    \vspace{1.8cm}
+    \begin{flushright}
+        \begin{tabular}{@{}l l@{}}
+            \textcolor{blue}{\textbf{GVHD:}} & \textcolor{blue}{Từ Lãng Phiêu} \\[0.15cm]
+            \textcolor{blue}{\textbf{Nhóm:}} & \textcolor{blue}{2} \\[0.15cm]
+            \textcolor{blue}{\textbf{SV:}}   & \textcolor{blue}{Trần Đăng Khôi -- 3124410166} \\[0.10cm]
+                                             & \textcolor{blue}{Nguyễn Khả Minh -- 3123410219} \\[0.10cm]
+                                             & \textcolor{blue}{Hồ Thanh Thái -- 3123410328} \\[0.10cm]
+                                             & \textcolor{blue}{Nguyễn Văn Thanh Tuấn -- 3124410393} \\[0.10cm]
+                                             & \textcolor{blue}{Phạm Tấn Khánh -- 3124410153} \\[0.10cm]
+                                             & \textcolor{blue}{Trần Đăng Khoa -- 3124410161} \\
+        \end{tabular}
+        \hspace*{1.2cm}
+    \end{flushright}
+
+    \vfill
+    {\large TP HỒ CHÍ MINH, NGÀY 11 THÁNG 12 NĂM 2026\par}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+% =========================================================================
+% 1. PHÁT BIỂU BÀI TOÁN
+% =========================================================================
+\section{Phát biểu bài toán}
+
+Trong môi trường học tập và làm việc hiện nay, thư điện tử (Email) là phương tiện liên lạc chính thức để trao đổi thông báo học vụ, tài liệu dự án và xác nhận giao dịch tài chính. Tuy nhiên, hộp thư của người dùng thường xuyên bị xâm nhập bởi lượng lớn thư rác quảng cáo, thư thông báo trúng thưởng lừa đảo và nguy hiểm hơn là thư giả mạo ngân hàng hoặc tổ chức uy tín (Phishing) yêu cầu bấm đường dẫn độc hại nhằm đánh cắp mật khẩu, mã OTP. Các bộ lọc truyền thống chỉ dựa trên tập luật từ khóa cứng rất dễ bị vượt qua khi kẻ phát tán cố tình biến đổi câu chữ, đồng thời dễ chặn nhầm các thư công việc hợp lệ.
+
+Xuất phát từ thực tế đó, nhóm xây dựng đề tài \textbf{``Hệ thống Phân loại Email Spam / Ham (SpamGuard ML)''} kết hợp tiền xử lý văn bản, trích xuất đặc trưng thống kê \textbf{TF-IDF} và các thuật toán học máy có giám sát (Supervised Learning) để tự động nhận dạng thư rác chính xác, giải thích rõ từ khóa đóng góp và triển khai thành ứng dụng Web hoàn chỉnh.
+
+Bài toán được mô hình hóa dưới dạng \textbf{phân loại nhị phân văn bản} (Binary Text Classification):
+\begin{itemize}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Đầu vào (Input):} Văn bản của một email đơn lẻ (gồm Người gửi, Tiêu đề và Nội dung) hoặc một tệp dữ liệu \texttt{.csv} chứa danh sách hàng nghìn email cần quét hàng loạt.
+    \item \textbf{Đầu ra (Output):} Nhãn dự đoán $y \in \{0, 1\}$, trong đó $y = 0$ tương ứng lớp \textbf{Ham} (Email hợp lệ) và $y = 1$ tương ứng lớp \textbf{Spam} (Thư rác / Lừa đảo), đi kèm xác suất Spam $P(y=1 \mid \mathbf{x}) \in [0, 1]$, mức cảnh báo rủi ro và danh sách các đặc trưng TF-IDF trọng số cao nhất.
+    \item \textbf{Mục tiêu kỹ thuật:} Đảm bảo quy trình huấn luyện không bị rò rỉ dữ liệu kiểm thử (Data Leakage), đạt điểm \textbf{F1-score} cao trên tập dữ liệu mất cân bằng lớp và giữ số ca bắt nhầm thư hợp lệ (False Positive) ở mức thấp nhất.
+\end{itemize}
+
+% =========================================================================
+% 2. THIẾT KẾ GIẢI PHÁP
+% =========================================================================
+\section{Thiết kế giải pháp}
+
+\subsection{Chọn Dataset}
+
+Nhóm sử dụng bộ dữ liệu chuẩn quốc tế \textbf{SMS / Email Spam Collection Dataset} (tệp \texttt{spam\_email.csv}), do \textbf{Tiago A. Almeida} (Đại học Liên bang São Carlos, Brazil) và \textbf{José María Gómez Hidalgo} (Bộ phận R\&D Optenet, Tây Ban Nha) biên soạn, công bố tại Hội nghị \textit{ACM Symposium on Document Engineering (DocEng 2011)} và lưu trữ công khai trên kho \textbf{UCI Machine Learning Repository} cùng Kaggle.
+
+Tập dữ liệu gốc được tổng hợp từ 4 nguồn thực tế độc lập: diễn đàn bảo vệ người tiêu dùng \textit{Grumbletext} tại Anh (các mẫu thư rác do người dùng báo cáo thủ công), kho ngữ liệu \textit{NUS Corpus} của Đại học Quốc gia Singapore, phụ lục luận án Tiến sĩ của \textit{Caroline Tag} (Đại học Birmingham) và bộ đối chuẩn \textit{Spam Corpus v.0.1 Big}. Dữ liệu thô gồm hai cột chính là nhãn phân loại (\texttt{ham} / \texttt{spam}) và nội dung văn bản tiếng Anh chứa nhiều nhiễu như viết hoa toàn câu, ký hiệu tiền tệ (\texttt{\pounds}, \texttt{\$}), đường dẫn web, số điện thoại và các dòng trùng lặp.
+
+Sau bước làm sạch văn bản và loại bỏ bản ghi trùng lặp tại Notebook \texttt{00\_eda\_data\_cleaning}, bộ dữ liệu thu được \textbf{5.050 mẫu hợp lệ} và được chia cố định theo tỷ lệ \textbf{80\% Train / 20\% Test} có phân tầng nhãn (\texttt{stratify}, \texttt{random\_state = 42}) như Bảng~\ref{tab:dataset}.
+
+\begin{table}[H]
+    \centering
+    \caption{Thống kê phân bố nhãn trên tập dữ liệu sau làm sạch và phân chia 80/20}
+    \label{tab:dataset}
+    \begin{tabular}{L{5.4cm} C{2.3cm} C{2.4cm} C{2.4cm} C{2.1cm}}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Tập dữ liệu} & \textbf{Tổng mẫu} & \textbf{Ham (0)} & \textbf{Spam (1)} & \textbf{Tỷ lệ Spam} \\
+        \midrule
+        Toàn bộ sau làm sạch & 5.050 & 4.455 & 595 & 11,78\% \\
+        Tập huấn luyện (\texttt{train.csv} -- 80\%) & 4.040 & 3.564 & 476 & 11,78\% \\
+        Tập kiểm thử (\texttt{test.csv} -- 20\%) & 1.010 & 891 & 119 & 11,78\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{images/eda_chart.png}
+    \caption{Biểu đồ phân bố số lượng nhãn Ham / Spam và độ dài từ sau bước làm sạch (Notebook 00)}
+    \label{fig:eda}
+\end{figure}
+
+\subsection{Thiết kế xây dựng mô hình}
+
+Để đảm bảo tính công bằng tuyệt đối khi đối sánh các thuật toán cũng như sự nhất quán giữa lúc huấn luyện và lúc dự đoán trên API, nhóm thiết kế quy trình 5 bước dùng chung như Hình~\ref{fig:pipeline}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.35cm,
+        box/.style={
+            draw=black,
+            thick,
+            rounded corners=3pt,
+            fill=gray!10,
+            text width=2.65cm,
+            minimum height=2.15cm,
+            align=center,
+            font=\footnotesize
+        },
+        arr/.style={-{Stealth[length=2.4mm,width=1.8mm]}, thick}
+    ]
+        \node[box] (b1) {\textbf{BƯỚC 1}\\\textbf{Làm sạch chữ}\\[2pt]Hạ chữ thường, chuẩn hóa token, lọc từ dừng};
+        \node[box, right=of b1, fill=white] (b2) {\textbf{BƯỚC 2}\\\textbf{Chia 80 / 20}\\[2pt]Cố định Stratified:\\Train 4.040\\Test 1.010};
+        \node[box, right=of b2] (b3) {\textbf{BƯỚC 3}\\\textbf{TF-IDF}\\[2pt]Chỉ \texttt{fit} trên Train (5.543 từ 1--2 gram)};
+        \node[box, right=of b3, fill=white] (b4) {\textbf{BƯỚC 4}\\\textbf{Huấn luyện}\\[2pt]Tìm tham số tối ưu qua 5-Fold CV};
+        \node[box, right=of b4] (b5) {\textbf{BƯỚC 5}\\\textbf{Kiểm thử}\\[2pt]Đo 5 chỉ số trên Test \& lưu \texttt{.pkl}};
+
+        \draw[arr] (b1) -- (b2);
+        \draw[arr] (b2) -- (b3);
+        \draw[arr] (b3) -- (b4);
+        \draw[arr] (b4) -- (b5);
+    \end{tikzpicture}
+    \caption{Sơ đồ quy trình 5 bước tiền xử lý, trích chọn đặc trưng và huấn luyện mô hình}
+    \label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Tiền xử lý văn bản (\texttt{src/data/clean\_data.py}):} Loại bỏ thẻ HTML; thay vì xóa mất các dấu hiệu cấu trúc đặc trưng của thư rác, hệ thống thay thế đường dẫn web thành \texttt{urltoken}, địa chỉ email thành \texttt{emailtoken}, ký hiệu tiền tệ (\texttt{\$}, \texttt{\pounds}) thành \texttt{moneytoken} và dãy số/số điện thoại thành \texttt{numtoken}. Văn bản sau đó được chuyển về chữ thường, loại bỏ ký tự đặc biệt và lọc từ dừng (stop words), nhưng giữ lại các từ mang tín hiệu mạnh như \texttt{free}, \texttt{call}, \texttt{now}, \texttt{only}.
+    \item \textbf{Chia cố định tập dữ liệu:} Xuất cố định ra hai tệp \texttt{data/processed/train.csv} (4.040 mẫu) và \texttt{data/processed/test.csv} (1.010 mẫu). Cả 3 thử nghiệm phía sau đều đọc trực tiếp hai tệp này để loại bỏ hoàn toàn sai số do chia ngẫu nhiên.
+    \item \textbf{Trích xuất đặc trưng TF-IDF (\texttt{src/features/feature\_extraction.py}):} Kết hợp từ đơn và cụm 2 từ liên tiếp (\texttt{ngram\_range = (1, 2)}, \texttt{min\_df = 2}, \texttt{max\_df = 0.95}) với thang đo tần suất dưới tuyến tính (\texttt{sublinear\_tf = True}):
+    \begin{equation}
+        \text{tfidf}(t, d) = \left(1 + \ln \text{tf}(t, d)\right) \cdot \left(\ln \frac{1 + N_{\text{train}}}{1 + \text{df}(t)} + 1\right)
+    \end{equation}
+    Bộ Vectorizer chỉ thực hiện \texttt{fit} duy nhất trên tập \texttt{train.csv}, thu được từ điển \textbf{5.543 đặc trưng} và lưu thành \texttt{tfidf\_vectorizer.pkl}.
+    \item \textbf{Tinh chỉnh siêu tham số bằng 5-Fold Stratified CV:} Trên tập Train, từng mô hình được quét lưới tham số qua kiểm định chéo 5-Fold phân tầng nhằm tối đa hóa điểm F1 trung bình.
+    \item \textbf{Đánh giá độc lập và đóng gói:} Đo lường trên tập \texttt{test.csv} qua Accuracy, Precision, Recall, F1-score, ROC-AUC cùng Ma trận nhầm lẫn, sau đó xuất trọng số \texttt{.pkl}.
+\end{enumerate}
+
+\subsection{Công nghệ sử dụng}
+
+Hệ thống được triển khai theo kiến trúc 3 tầng tách biệt giữa dịch vụ Học máy, dịch vụ Backend lưu trữ dữ liệu và giao diện người dùng Web như tổng hợp tại Bảng~\ref{tab:tech}.
+
+\begin{table}[H]
+    \centering
+    \caption{Danh mục công nghệ và công cụ sử dụng trong dự án}
+    \label{tab:tech}
+    \begin{tabularx}{\textwidth}{L{3.2cm} L{4.5cm} Y}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Tầng hệ thống} & \textbf{Công nghệ \& Thư viện} & \textbf{Vai trò chính} \\
+        \midrule
+        Học máy \& Dữ liệu & Python 3.12+, \texttt{scikit-learn}, \texttt{pandas}, \texttt{numpy}, \texttt{joblib} & Làm sạch văn bản, biến đổi ma trận thưa TF-IDF, huấn luyện 3 mô hình và vẽ biểu đồ đánh giá. \\
+        \addlinespace[3pt]
+        Dịch vụ AI API & Flask, OpenAPI 3.0 (Swagger) & Nạp sẵn mô hình \texttt{.pkl} trên RAM, cung cấp RESTful API dự đoán đơn lẻ và quét lô CSV. \\
+        \addlinespace[3pt]
+        Backend \& CSDL & ASP.NET Core 10 (Clean Architecture), Dapper, SQL Server / PostgreSQL & Quản lý lưu trữ nhật ký phân loại, thống kê tỷ lệ Spam/Ham và tích hợp cổng Swagger UI kép. \\
+        \addlinespace[3pt]
+        Giao diện Web & React 19, TypeScript, Vite, Tailwind CSS & Cung cấp 5 màn hình chức năng tương tác trực quan và hỗ trợ tải báo cáo CSV. \\
+        \addlinespace[3pt]
+        Thực nghiệm \& Test & Jupyter Notebook (\texttt{00..04}), \texttt{unittest}, Postman & Thực nghiệm độc lập từng mô hình và kiểm thử tự động các Endpoint API. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% =========================================================================
+% 3. KẾT QUẢ CÁC THỬ NGHIỆM XÂY DỰNG MÔ HÌNH
+% =========================================================================
+\section{Kết quả các thử nghiệm xây dựng mô hình}
+
+\subsection{Thử nghiệm 1: Mô hình Multinomial Naive Bayes}
+
+Multinomial Naive Bayes ước lượng xác suất hậu nghiệm dựa trên Định lý Bayes với giả định độc lập có điều kiện giữa các đặc trưng từ vựng, sử dụng hệ số làm trơn Laplace ($\alpha > 0$) để tránh xác suất bằng $0$ đối với các từ hiếm:
+\begin{equation}
+    \hat{y} = \arg\max_{c \in \{0, 1\}} \left[ \ln P(y = c) + \sum_{j=1}^{V} x_j \ln \frac{\sum_{i: y_i = c} x_{ij} + \alpha}{\sum_{k=1}^{V}\sum_{i: y_i = c} x_{ik} + \alpha V} \right]
+\end{equation}
+
+\textbf{Các bước cơ bản thực hiện cho Thử nghiệm 1 (Notebook \texttt{01\_naive\_bayes}):}
+\begin{itemize}[leftmargin=1.1cm, itemsep=2pt]
+    \item \textbf{Bước 1:} Đọc hai tệp cố định \texttt{train.csv} (4.040 mẫu), \texttt{test.csv} (1.010 mẫu) và nạp \texttt{tfidf\_vectorizer.pkl} để chuyển thành ma trận đặc trưng kích thước $(4040 \times 5543)$ và $(1010 \times 5543)$.
+    \item \textbf{Bước 2:} Khảo sát 5 mức hệ số làm trơn $\alpha \in \{0{,}05;\; 0{,}10;\; 0{,}30;\; 0{,}50;\; 1{,}00\}$ bằng kiểm định chéo phân tầng 5-Fold trên tập Train (Bảng~\ref{tab:nb_cv}).
+    \item \textbf{Bước 3:} Chọn giá trị tối ưu $\alpha = 0{,}10$ đạt CV F1 cao nhất ($0{,}9426$) để huấn luyện trên toàn bộ tập Train (thời gian huấn luyện $0{,}015$ giây).
+    \item \textbf{Bước 4:} Đánh giá trên tập Test 1.010 mẫu, vẽ Ma trận nhầm lẫn và lưu trọng số \texttt{naive\_bayes\_model.pkl}.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả tinh chỉnh tham số $\alpha$ của Thử nghiệm 1 trên tập Train}
+    \label{tab:nb_cv}
+    \begin{tabular}{C{2.8cm} C{4.2cm} C{4.0cm} L{3.8cm}}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Hệ số $\alpha$} & \textbf{5-Fold CV F1-score} & \textbf{5-Fold CV Accuracy} & \textbf{Ghi chú} \\
+        \midrule
+        $\alpha = 0{,}05$ & $0{,}9363 \pm 0{,}0188$ & $0{,}9854$ & \\
+        \rowcolor{gray!12}
+        \textbf{$\alpha = 0{,}10$} & \textbf{$0{,}9426 \pm 0{,}0200$} & \textbf{$0{,}9869$} & \textbf{Tham số tối ưu} \\
+        $\alpha = 0{,}30$ & $0{,}9377 \pm 0{,}0192$ & $0{,}9861$ & \\
+        $\alpha = 0{,}50$ & $0{,}9222 \pm 0{,}0112$ & $0{,}9829$ & \\
+        $\alpha = 1{,}00$ & $0{,}8801 \pm 0{,}0148$ & $0{,}9748$ & Giảm độ nhạy lớp Spam \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Trên tập kiểm thử độc lập \texttt{test.csv} (891 Ham, 119 Spam), Thử nghiệm 1 đạt \textbf{Accuracy = 98,02\%}, \textbf{Precision = 94,59\%}, \textbf{Recall = 88,24\%}, \textbf{F1-score = 91,30\%} và \textbf{ROC-AUC = 0,9881}. Như thể hiện ở Hình~\ref{fig:cm_nb}, mô hình nhận đúng 885/891 mẫu Ham (bắt nhầm 6 mẫu) và bắt đúng 105/119 mẫu Spam (bỏ sót 14 mẫu).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\textwidth]{images/naive_bayes_cm.png}
+    \caption{Ma trận nhầm lẫn trên tập Test của Thử nghiệm 1 (Multinomial Naive Bayes)}
+    \label{fig:cm_nb}
+\end{figure}
+
+\subsection{Thử nghiệm 2: Mô hình Máy Vector Hỗ trợ Tuyến tính (Linear SVM)}
+
+Trong không gian văn bản thưa chiều cao ($V = 5.543$), thuật toán \textbf{Linear SVM} (\texttt{LinearSVC}) tìm siêu phẳng $\mathbf{w}^\top \mathbf{x} + b = 0$ cực đại hóa độ rộng lề phân cách giữa hai lớp Ham và Spam thông qua bài toán tối ưu hàm mất mát Hinge bình phương:
+\begin{equation}
+    \min_{\mathbf{w}, b} \; \frac{1}{2}\|\mathbf{w}\|_2^2 + C \sum_{i=1}^{N} \omega_{y_i} \max\left(0,\; 1 - y_i'(\mathbf{w}^\top \mathbf{x}_i + b)\right)^2, \quad y_i' \in \{-1, +1\}
+\end{equation}
+Nhóm bật chế độ tự cân bằng trọng số lớp (\texttt{class\_weight = 'balanced'}) để bù đắp tỷ lệ lệch nhãn, đồng thời bọc qua bộ hiệu chuẩn Platt Scaling (\texttt{CalibratedClassifierCV}, \texttt{method = 'sigmoid'}, \texttt{cv = 3}) để quy đổi khoảng cách đến siêu phẳng thành xác suất Spam. Kết quả quét 5 mức tham số phạt $C$ trên tập Train được trình bày tại Bảng~\ref{tab:svm_cv}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả tinh chỉnh tham số $C$ của Thử nghiệm 2 (Linear SVM) trên tập Train}
+    \label{tab:svm_cv}
+    \begin{tabular}{C{2.8cm} C{4.2cm} C{4.0cm} L{3.8cm}}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Tham số $C$} & \textbf{5-Fold CV F1-score} & \textbf{5-Fold CV Accuracy} & \textbf{Ghi chú} \\
+        \midrule
+        $C = 0{,}25$ & $0{,}9280 \pm 0{,}0141$ & $0{,}9832$ & \\
+        $C = 0{,}50$ & $0{,}9340 \pm 0{,}0169$ & $0{,}9847$ & \\
+        \rowcolor{gray!12}
+        \textbf{$C = 1{,}00$} & \textbf{$0{,}9343 \pm 0{,}0141$} & \textbf{$0{,}9849$} & \textbf{Tham số tối ưu} \\
+        $C = 1{,}50$ & $0{,}9341 \pm 0{,}0139$ & $0{,}9849$ & \\
+        $C = 3{,}00$ & $0{,}9285 \pm 0{,}0165$ & $0{,}9837$ & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Đánh giá trên tập \texttt{test.csv} với $C = 1{,}0$, Linear SVM đạt kết quả vượt trội: \textbf{Accuracy = 98,71\%}, \textbf{Precision = 97,32\%}, \textbf{Recall = 91,60\%}, \textbf{F1-score = 94,37\%} và \textbf{ROC-AUC = 0,9880} (thời gian huấn luyện $0{,}279$ giây). Trên Hình~\ref{fig:cm_svm}, trong 891 email hợp lệ của tập Test, mô hình chỉ báo nhầm đúng \textbf{3 email} ($\text{FP} = 3$) và bắt đúng 109/119 email Spam.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\textwidth]{images/svm_cm.png}
+    \caption{Ma trận nhầm lẫn trên tập Test của Thử nghiệm 2 (Linear SVM)}
+    \label{fig:cm_svm}
+\end{figure}
+
+\subsection{Thử nghiệm 3: Mô hình Hồi quy Logistic (Logistic Regression -- L2)}
+
+Thử nghiệm 3 sử dụng mô hình \textbf{Logistic Regression} với điều chuẩn $L_2$ chống quá khớp, bộ giải \texttt{lbfgs} (\texttt{max\_iter = 1000}) và \texttt{class\_weight = 'balanced'}, ước lượng trực tiếp xác suất thư rác thông qua hàm Sigmoid:
+\begin{equation}
+    P(y = 1 \mid \mathbf{x}) = \sigma(\mathbf{w}^\top \mathbf{x} + b) = \frac{1}{1 + \exp\left(-(\mathbf{w}^\top \mathbf{x} + b)\right)}
+\end{equation}
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả tinh chỉnh tham số $C$ của Thử nghiệm 3 (Logistic Regression) trên tập Train}
+    \label{tab:lr_cv}
+    \begin{tabular}{C{2.8cm} C{4.2cm} C{4.0cm} L{3.8cm}}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Tham số $C$} & \textbf{5-Fold CV F1-score} & \textbf{5-Fold CV Accuracy} & \textbf{Ghi chú} \\
+        \midrule
+        $C = 0{,}50$ & $0{,}8819 \pm 0{,}0162$ & $0{,}9715$ & Điều chuẩn mạnh \\
+        $C = 1{,}00$ & $0{,}9009 \pm 0{,}0142$ & $0{,}9765$ & \\
+        $C = 2{,}00$ & $0{,}9126 \pm 0{,}0088$ & $0{,}9795$ & \\
+        \rowcolor{gray!12}
+        \textbf{$C = 5{,}00$} & \textbf{$0{,}9215 \pm 0{,}0108$} & \textbf{$0{,}9817$} & \textbf{Tham số tối ưu} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Trên tập kiểm thử \texttt{test.csv}, Logistic Regression ($C = 5{,}0$) đạt độ cân bằng đồng đều: \textbf{Accuracy = 98,61\%}, \textbf{Precision = 94,12\%}, \textbf{Recall = 94,12\%}, \textbf{F1-score = 94,12\%} và \textbf{ROC-AUC = 0,9862}. Như Hình~\ref{fig:cm_lr}, mô hình phát hiện được nhiều thư rác nhất (112/119 mẫu, chỉ sót 7 mẫu), nhưng số ca bắt nhầm email hợp lệ thành Spam là 7 mẫu ($\text{FP} = 7$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\textwidth]{images/logistic_regression_cm.png}
+    \caption{Ma trận nhầm lẫn trên tập Test của Thử nghiệm 3 (Logistic Regression)}
+    \label{fig:cm_lr}
+\end{figure}
+
+\subsection{Đánh giá 3 thử nghiệm và lựa chọn mô hình làm sản phẩm}
+
+Bảng~\ref{tab:comparison} và Hình~\ref{fig:cm_all} tổng hợp kết quả thực nghiệm của cả 3 mô hình trên tập Train (5-Fold CV) và tập Test độc lập (20\% Holdout).
+
+\begin{table}[H]
+    \centering
+    \caption{Đối sánh tổng hợp hiệu năng giữa tập Train (5-Fold CV) và tập Test của 3 thử nghiệm}
+    \label{tab:comparison}
+    \small
+    \begin{tabular}{L{3.8cm} C{1.7cm} C{1.6cm} C{1.8cm} C{1.6cm} C{1.7cm} C{1.8cm}}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Thử nghiệm} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Precision} & \textbf{Recall} & \textbf{Test F1} & \textbf{Nhầm Ham} \\
+        \midrule
+        TN 1: Naive Bayes & 98,69\% & 98,02\% & 94,59\% & 88,24\% & 91,30\% & 6 / 891 \\
+        \rowcolor{gray!12}
+        \textbf{TN 2: Linear SVM} & \textbf{98,49\%} & \textbf{98,71\%} & \textbf{97,32\%} & \textbf{91,60\%} & \textbf{94,37\%} & \textbf{3 / 891} \\
+        TN 3: Logistic Reg. & 98,17\% & 98,61\% & 94,12\% & 94,12\% & 94,12\% & 7 / 891 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/comparison_3cm.png}
+    \caption{Đối chiếu trực quan Ma trận nhầm lẫn của 3 thử nghiệm trên tập Test (Notebook 04)}
+    \label{fig:cm_all}
+\end{figure}
+
+\textbf{Phân tích đánh giá và quyết định chọn mô hình cho sản phẩm:}
+\begin{itemize}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Độ ổn định Train -- Test:} Chênh lệch Accuracy giữa kiểm định chéo 5-Fold trên tập Train và tập Test của cả 3 thử nghiệm đều dưới $0{,}7\%$, khẳng định các mô hình khái quát hóa tốt và không bị quá khớp (Overfitting).
+    \item \textbf{Tiêu chí 1 -- Điểm F1-score trên dữ liệu mất cân bằng:} Do lớp Spam chỉ chiếm $11{,}78\%$, F1-score là thước đo tổng hợp khách quan nhất. \textbf{Thử nghiệm 2 (Linear SVM)} đạt F1-score cao nhất (\textbf{94,37\%}).
+    \item \textbf{Tiêu chí 2 -- Hạn chế tối đa bắt nhầm thư hợp lệ ($\text{FP}$ thấp, Precision cao):} Trong thực tế sử dụng, việc chặn nhầm thông báo học vụ hoặc thư công việc quan trọng gây ảnh hưởng nghiêm trọng hơn việc sót một thư quảng cáo. Linear SVM đạt \textbf{Precision = 97,32\%} và chỉ báo nhầm \textbf{3/891} mẫu Ham (thấp hơn một nửa so với 6 mẫu của Naive Bayes và 7 mẫu của Logistic Regression).
+\end{itemize}
+
+Từ các phân tích trên, nhóm quyết định \textbf{lựa chọn mô hình của Thử nghiệm 2 (Linear SVM)} làm mô hình suy luận chính thức cho sản phẩm \textbf{SpamGuard ML}, đồng thời nạp song song cả 3 tệp \texttt{.pkl} để cung cấp bảng đối chiếu 3 mô hình trên giao diện.
+
+% =========================================================================
+% 4. KẾT QUẢ CỦA SẢN PHẨM
+% =========================================================================
+\section{Kết quả của sản phẩm}
+
+\subsection{Màn hình ứng dụng Web}
+
+Sản phẩm Web \textbf{SpamGuard ML} được tích hợp hoàn chỉnh giữa giao diện React TypeScript, dịch vụ suy luận Python Flask và dịch vụ lưu trữ ASP.NET Core 10, bao gồm 5 màn hình chức năng (minh họa tại Hình~\ref{fig:webapp}):
+\begin{enumerate}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Phân loại Email đơn lẻ:} Cho phép nhập Người gửi, Tiêu đề, Nội dung hoặc chọn nhanh 4 mẫu thử (2 mẫu Spam trúng thưởng/giả mạo ngân hàng, 2 mẫu Ham thông báo lịch báo cáo/họp nhóm). Màn hình trả về nhãn dự đoán, xác suất Spam (\%), văn bản sau tiền xử lý, trọng số các từ khóa TF-IDF nổi bật và bảng đối chiếu đồng thời 3 mô hình.
+    \item \textbf{Phân loại Hàng loạt CSV:} Cho phép tải tệp \texttt{.csv} (tương thích trực tiếp cả \texttt{spam\_email.csv} và \texttt{test.csv}), thực hiện nhân ma trận TF-IDF vector hóa để quét hàng nghìn email trong vài chục mili-giây và hỗ trợ xuất Báo cáo kết quả CSV.
+    \item \textbf{Nhật ký Phân loại:} Kết nối CSDL qua Backend .NET 10 để lưu lịch sử các lượt phân loại, hỗ trợ tìm kiếm từ khóa, lọc theo nhãn Spam/Ham và xóa bản ghi.
+    \item \textbf{Thống kê \& 3 Mô hình:} Hiển thị thông số từ điển TF-IDF (5.543 từ), bảng đối sánh 7 độ đo thực nghiệm và 3 Ma trận nhầm lẫn.
+    \item \textbf{Hệ thống \& Swagger:} Kiểm tra kết nối giữa các dịch vụ, hỗ trợ nút \textit{``Nạp lại mô hình (.pkl)''} trực tiếp trên RAM và mở nhanh cổng tài liệu Swagger UI kép.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{images/webapp_bw.png}
+    \caption{Giao diện ứng dụng Web phân loại nội dung Email và giải thích đặc trưng TF-IDF}
+    \label{fig:webapp}
+\end{figure}
+
+\subsection{Một số Endpoint API tiêu biểu}
+
+Hệ thống RESTful API tuân thủ đặc tả OpenAPI 3.0, đã được kiểm thử thực tế qua bộ sưu tập Postman (\texttt{SpamGuard\_ML.postman\_collection.json}) và Swagger UI. Các Endpoint trọng tâm được tóm tắt tại Bảng~\ref{tab:endpoints}.
+
+\begin{table}[H]
+    \centering
+    \caption{Danh sách các Endpoint RESTful API chính của sản phẩm}
+    \label{tab:endpoints}
+    \begin{tabularx}{\textwidth}{L{4.7cm} C{2.5cm} Y}
+        \toprule
+        \rowcolor{gray!20}
+        \textbf{Phương thức \& Đường dẫn} & \textbf{Dịch vụ} & \textbf{Mô tả luồng xử lý} \\
+        \midrule
+        \texttt{POST /api/predict-email} & Python Flask & Làm sạch văn bản, biến đổi TF-IDF, dự đoán qua 3 mô hình \texttt{.pkl} và gửi kết quả sang .NET 10 lưu CSDL. \\
+        \addlinespace[3pt]
+        \texttt{POST /api/predict-preview} & Python Flask & Kiểm tra nhanh nội dung email và trả kết quả dự đoán tức thì (không ghi vào cơ sở dữ liệu). \\
+        \addlinespace[3pt]
+        \texttt{POST /api/predict-batch} & Python Flask & Nhận tệp CSV (\texttt{multipart/form-data}), vector hóa cả danh sách (tối đa 10.000 dòng) để phân loại hàng loạt. \\
+        \addlinespace[3pt]
+        \texttt{GET /api/model-info} & Python Flask & Trả trạng thái nạp mô hình trên RAM, kích thước từ điển, bảng chỉ số Test/CV và 3 Confusion Matrix. \\
+        \addlinespace[3pt]
+        \texttt{GET /api/samples} & Python Flask & Cung cấp 4 mẫu email chuẩn hóa (2 Spam, 2 Ham) để tạo nút thử nghiệm nhanh trên Web. \\
+        \addlinespace[3pt]
+        \texttt{GET /api/SpamPredictions} & .NET 10 API & Truy vấn danh sách lịch sử phân loại từ CSDL có hỗ trợ tìm kiếm từ khóa và lọc theo nhãn. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Kết quả phản hồi JSON thực tế khi kiểm thử \texttt{POST /api/predict-email} qua Postman (trả mã \texttt{HTTP 200 OK}):
+
+\vspace{2pt}
+\noindent\fcolorbox{black!60}{gray!6}{%
+    \parbox{0.97\textwidth}{\ttfamily\footnotesize
+    \{\\
+    \hspace*{1.2em}"status": "success",\\
+    \hspace*{1.2em}"label": "spam",\\
+    \hspace*{1.2em}"predicted\_class": 1,\\
+    \hspace*{1.2em}"spam\_probability": 0.984,\\
+    \hspace*{1.2em}"confidence\_score": 0.984,\\
+    \hspace*{1.2em}"risk\_label": "Thư rác / Lừa đảo (Spam)",\\
+    \hspace*{1.2em}"model\_used": "svm",\\
+    \hspace*{1.2em}"top\_tfidf\_terms": [\{"term": "free", "tfidf\_weight": 0.44\}, \{"term": "claim", "tfidf\_weight": 0.39\}],\\
+    \hspace*{1.2em}"database\_saved": true\\
+    \}
+    }%
+}
+\vspace{4pt}
+
+% =========================================================================
+% 5. HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN
+% =========================================================================
+\section{Hạn chế và hướng phát triển}
+
+\subsection{Hạn chế hiện tại}
+\begin{itemize}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Phụ thuộc ngôn ngữ của tập dữ liệu gốc:} Do bộ dữ liệu huấn luyện \texttt{spam\_email.csv} hoàn toàn bằng tiếng Anh, từ điển TF-IDF (5.543 từ) chưa bao phủ từ vựng tiếng Việt. Khi gặp email tiếng Việt thuần túy chỉ chứa con số giờ giấc (ví dụ \texttt{08:00}, phòng \texttt{C.302}), các từ tiếng Việt nằm ngoài từ điển (Out-Of-Vocabulary) nên hệ thống hiện phải dùng cơ chế đánh giá dự phòng song ngữ dựa trên tín hiệu cấu trúc để tránh nhận nhầm \texttt{numtoken} thành Spam.
+    \item \textbf{Giới hạn về ngữ nghĩa sâu của biểu diễn TF-IDF:} Mô hình túi từ kết hợp cụm 2 từ đo lường hiệu quả tần suất thống kê của từ khóa nhưng chưa nắm bắt sâu ngữ cảnh câu văn dài hoặc các thủ thuật cố tình viết sai chính tả, chèn ký tự đồng hình (homoglyph) tinh vi.
+    \item \textbf{Phạm vi đặc trưng kiểm tra:} Hiện tại mô hình phân tích nội dung văn bản (Tiêu đề và Thân bài), chưa kết hợp giải mã chữ ký xác thực máy chủ gửi thư trong Header SMTP (\texttt{SPF}, \texttt{DKIM}, \texttt{DMARC}) hoặc quét tệp đính kèm.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\begin{itemize}[leftmargin=1.1cm, itemsep=3pt]
+    \item \textbf{Mở rộng bộ dữ liệu Email song ngữ Anh -- Việt:} Thu thập và gán nhãn bổ sung tập dữ liệu email học vụ, giao dịch thương mại điện tử và thư lừa đảo tiếng Việt thực tế, kết hợp bộ tách từ tiếng Việt (word segmentation) để huấn luyện mô hình đa ngôn ngữ.
+    \item \textbf{Nghiên cứu mô hình ngôn ngữ học sâu (Transformer):} Thử nghiệm tinh chỉnh các mô hình tiền huấn luyện đa ngữ như \textit{PhoBERT} hoặc \textit{XLM-RoBERTa} nhằm nâng cao khả năng hiểu ngữ cảnh đối với các chiến dịch Phishing biến tướng.
+    \item \textbf{Tích hợp trực tiếp vào trình khách hộp thư:} Phát triển tiện ích mở rộng trình duyệt (Browser Extension / Outlook Add-in) gọi trực tiếp các Endpoint API của hệ thống để hiển thị nhãn cảnh báo ngay khi người dùng mở thư trên Gmail hoặc Outlook, kết hợp kiểm tra uy tín tên miền người gửi theo thời gian thực.
+\end{itemize}
+
+\end{document}
