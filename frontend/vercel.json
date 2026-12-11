@@ -1,0 +1,13 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/backend-api/:path*",
+      "destination": "https://spamguard-backend-5wnb.onrender.com/api/:path*"
+    },
+    {
+      "source": "/python-api/:path*",
+      "destination": "https://spamguard-python-ai.onrender.com/api/:path*"
+    }
+  ]
+}
